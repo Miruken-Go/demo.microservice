@@ -88,7 +88,7 @@ func (f *Factory) Startup(
 	for i, provision := range provisions {
 		promises[i] = f.provision(ctx, provision, h)
 	}
-	return promise.Erase(promise.All(ctx, promises...))
+	return promise.All(ctx, promises...).Erase()
 }
 
 
