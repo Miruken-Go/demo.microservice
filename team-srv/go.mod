@@ -4,10 +4,11 @@ go 1.27.5
 
 require (
 	github.com/getkin/kin-openapi v0.154.0
+	github.com/go-logr/logr v1.4.4
 	github.com/go-logr/zerologr v1.2.3
 	github.com/knadh/koanf/providers/env/v2 v2.0.2
 	github.com/knadh/koanf/v2 v2.4.1
-	github.com/miruken-go/demo.microservice/team v0.9.0
+	github.com/miruken-go/demo.microservice/team v0.9.1
 	github.com/miruken-go/miruken/api/http/httpsrv/openapi/v2 v2.1.0
 	github.com/miruken-go/miruken/config/koanf/v2 v2.1.0
 	github.com/miruken-go/miruken/security/jwt/v2 v2.1.0
@@ -22,7 +23,6 @@ require (
 	github.com/MicahParks/keyfunc/v3 v3.9.2 // indirect
 	github.com/Rican7/conjson v0.1.0 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.17 // indirect
-	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-openapi/jsonpointer v1.0.5 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
@@ -33,7 +33,7 @@ require (
 	github.com/leodido/go-urn v1.5.0 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
-	github.com/miruken-go/demo.microservice/team-api v0.9.0 // indirect
+	github.com/miruken-go/demo.microservice/team-api v0.9.1 // indirect
 	github.com/mitchellh/copystructure v1.2.0 // indirect
 	github.com/mitchellh/reflectwalk v1.0.2 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
