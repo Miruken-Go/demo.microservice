@@ -48,10 +48,8 @@ github.com/mattn/go-colorable v0.1.15 h1:+u9SLTRGnXv73cEsnsmoZBom+dMU88B2M0aDcWy
 github.com/mattn/go-colorable v0.1.15/go.mod h1:6LmQG8QLFO4G5z1gPvYEzlUgJ2wF+stgPZH1UqBm1s8=
 github.com/mattn/go-isatty v0.0.24 h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
 github.com/mattn/go-isatty v0.0.24/go.mod h1:nMCL3Zebbrt45jsMDgnfIwz6ydEQApk5oEI3HqDio6A=
-github.com/miruken-go/demo.microservice/team-api v0.8.9 h1:+qXhb3PFAP5d+cLCpRO0P0hfAanWtbP2VT0q8vGEIPc=
-github.com/miruken-go/demo.microservice/team-api v0.8.9/go.mod h1:2FLwuIfpP66ywZfxX6YSXRwSYBnCL1nhWn7WOFU9jPI=
-github.com/miruken-go/miruken v0.32.3 h1:hleOsbBT3lAEmDsIqfNc+e+1Wsoxl9kCnSAOACGRW+k=
-github.com/miruken-go/miruken v0.32.3/go.mod h1:Znp4kkoNXYQwIc+XP9ZmIZPr5jFO6leLSGntgbfjK+k=
+github.com/miruken-go/demo.microservice/team-api v0.9.0 h1:rloMVXMlV1Dbr35kdV/RC9byqVMMVEyiOQouw3wKUnc=
+github.com/miruken-go/demo.microservice/team-api v0.9.0/go.mod h1:2mjOSL/Z49LIPz7dIOcZK6qLDHmcyTy7Yx0mwOiQHMg=
 github.com/miruken-go/miruken/api/http/httpsrv/openapi/v2 v2.1.0 h1:OC/VPp1cF7T2PGKbn4x1edbEr4LjduqTCfgo9UQUZk8=
 github.com/miruken-go/miruken/api/http/httpsrv/openapi/v2 v2.1.0/go.mod h1:OIoA4b+m8R4tRmxmDIMVJP9otTrtaFGUnSG/kpg4H9c=
 github.com/miruken-go/miruken/config/koanf/v2 v2.1.0 h1:fYch3U0qZdnTeYMz+Y3vwUCWlS6Qi40Tq+Ngc9D8+o4=
