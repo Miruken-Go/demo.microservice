@@ -6,10 +6,8 @@
 
 MODULES := adb2c team-api team team-srv
 
-# name:Dockerfile
-IMAGES := team-srv:team-srv/cmd/Dockerfile \
-          adb2c-auth-srv:adb2c/cmd/auth-srv/Dockerfile \
-          adb2c-api-connector-srv:adb2c/cmd/api-connector-srv/Dockerfile
+# Each image is a target of the Dockerfile.
+IMAGES := team-srv adb2c-auth-srv adb2c-api-connector-srv
 IMAGE_PREFIX ?= ghcr.io/miruken-go/demo.microservice
 
 # GitVersion sends usage data unless told not to.
@@ -37,13 +35,13 @@ test:
 	@set -e; for m in $(MODULES); do echo "==> test $$m"; (cd $$m && go test -race -count=1 ./...); done
 
 images:
-	@set -e; v="$(VERSION)"; for i in $(IMAGES); do \
-		name=$${i%%:*}; file=$${i#*:}; echo "==> image $$name:$$v"; \
-		docker build -f $$file -t $(IMAGE_PREFIX)/$$name:$$v --build-arg app_version=$$v .; \
+	@set -e; v="$(VERSION)"; for name in $(IMAGES); do \
+		echo "==> image $$name:$$v"; \
+		docker build --target $$name -t $(IMAGE_PREFIX)/$$name:$$v --build-arg app_version=$$v .; \
 	done
 
 push-images:
-	@set -e; v="$(VERSION)"; for i in $(IMAGES); do docker push $(IMAGE_PREFIX)/$${i%%:*}:$$v; done
+	@set -e; v="$(VERSION)"; for name in $(IMAGES); do docker push $(IMAGE_PREFIX)/$$name:$$v; done
 
 version:
 	@echo $(VERSION)

@@ -32,7 +32,7 @@ set the require env variables, build, and run the app.
 
 ### Build the container
 
-    docker build -f adb2c/cmd/api-connector-srv/Dockerfile -t adb2c-api-connector-srv:local .
+    docker build --target adb2c-api-connector-srv -t adb2c-api-connector-srv:local .
 
 ## auth-srv
 
@@ -62,5 +62,5 @@ set the require env variables, build, and run the app.
 
 ### Build the container
 
-    docker build -f adb2c/cmd/auth-srv/Dockerfile -t adb2c-auth-srv:local .
+    docker build --target adb2c-auth-srv -t adb2c-auth-srv:local .
 

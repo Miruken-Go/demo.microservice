@@ -17,6 +17,16 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.work
-          cache-dependency-path: "**/go.sum"
+          cache: false
+      # Unlike setup-go's cache, this falls back to the last saved one when a
+      # dependency changes, so only what changed is recompiled.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ runner.os }}-${{ hashFiles('go.work') }}-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            go-${{ runner.os }}-${{ hashFiles('go.work') }}-
       - run: make ci
       - run: make images VERSION=ci
