@@ -16,7 +16,7 @@ func (F *Factory) New(
 		cs creates.It `key:"api.CreateSubject"`
 		ap creates.It `key:"api.AssignPrincipals"`
 		rp creates.It `key:"api.RevokePrincipals"`
-		rs creates.It `key:"api.RemoveSubjects"`
+		rs creates.It `key:"api.RemoveSubject"`
 		gs creates.It `key:"api.GetSubject"`
 		fs creates.It `key:"api.FindSubjects"`
 
