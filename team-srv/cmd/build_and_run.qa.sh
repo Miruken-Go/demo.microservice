@@ -11,7 +11,7 @@ export Login__OAuth__0__Module='login.jwt'
 export Login__OAuth__0__Options__JWKS__Uri='https://teamsrvidentityqa.b2clogin.com/teamsrvidentityqa.onmicrosoft.com/discovery/v2.0/keys?p=b2c_1a_signup_signin'
 export Login__Basic__0__Module='login.pwd'
 export Login__Basic__0__Options__Credentials__0__Username='ooYymDzee5!V&v8gk7*s'
-export Login__Basic__0__Options__Credentials__0__Password='i**72R#PLWbx8&#$I$ok'
+export Login__Basic__0__Options__Credentials__0__Password="${LOGIN_PASSWORD:?set LOGIN_PASSWORD before running}"
 export OpenApi__AuthorizationUrl='https://teamsrvidentityqa.b2clogin.com/teamsrvidentityqa.onmicrosoft.com/oauth2/v2.0/authorize?p=b2c_1a_signup_signin'
 export OpenApi__TokenURL='https://teamsrvidentityqa.b2clogin.com/teamsrvidentityqa.onmicrosoft.com/oauth2/v2.0/token?p=b2c_1a_signup_signin'
 export OpenApi__ClientId='c60feecc-e6fe-43cf-aab3-f33a3ab987de'

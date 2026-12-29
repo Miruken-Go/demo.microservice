@@ -1,0 +1,7 @@
+# Version = last vX.Y.Z tag, incremented by the commits since then.
+# Patch by default; add "+semver: minor" or "+semver: major" to a commit
+# message to raise it, or "+semver: none" for a commit that shouldn't count.
+workflow: GitHubFlow/v1
+calculation:
+  # Starts above the tags the earlier per-module pipeline created.
+  next-version: 0.9.0

@@ -1,71 +1,44 @@
 # Demo Microservice
 
-## Local Development
+## Build
 
-Clone with the -recursive flag to pull down git submodules
+GitHub Actions runs these same targets.  You need Go (see `go.work`), Docker for
+images, the .NET 11 SDK for [GitVersion](https://gitversion.net) and git.
 
-    git clone git@github.com:Miruken-Go/demo.microservice.git —recursive
+    make                      # build, vet and test
+    make MIRUKEN=local        # the same, against ../miruken
+    make images VERSION=dev   # build the container images
+    make version              # the version the next release would get
 
-### Updating golang version
+`MIRUKEN=local` uses the `go.work` beside the two repositories.  Images are
+always built from the published miruken.
 
-* Search and replace the golang docker image `golang:1.21.3-alpine3.18` with the new version
-* Update the `demo.microservice.build` container golang version 
-    * deployment/Dockerfile
-            RUN wget https://go.dev/dl/go1.21.3.linux-amd64.tar.gz
-            RUN tar -C /usr/local -xzf go1.21.3.linux-amd64.tar.gz
-    * check in dockerfile and the new image is built automatically
-    * Seach and replace the container version `ghcr.io/miruken-go/demo.microservice.build:1699298856` in the .github folder
+## Updating miruken
 
-### Docker image
+Dependabot opens a pull request for each new release.  To do it by hand:
 
-    docker pull golang:1.21.3-alpine3.18
+    make update-miruken TO=v0.33.0
 
-## Local Development Workflow
+## Versioning
 
-### Run the docker container
+Everything shares one version: the last `vX.Y.Z` tag raised by the commits since
+then, a patch by default or what a commit message asks for.
 
-    cd team-srv
-    docker run -it --rm -p 8080:8080 -v $(pwd):/go/src/app -w /go/src/app golang:1.21.3-alpine3.18
+    +semver: minor
+    +semver: major
+    +semver: none
 
-### Build the application
+## Release
 
-    env GOOS=linux CGO_ENABLED=0 go build -o /go/bin/team-srv ./cmd
+Run the `release` workflow on `main` from the GitHub Actions page.  It tags the
+libraries in dependency order, pushes the images to `ghcr.io` and publishes a
+GitHub release.
 
-### Execute tests
+    make release-dry-run    # rehearse in a temporary clone, from main
 
-    go test ./...
+## Run team-srv locally
 
-### Run the team-srv web app
+    make images VERSION=dev
+    docker run -it --rm -p 8080:8080 ghcr.io/miruken-go/demo.microservice/team-srv:dev
 
-    /go/bin/team-srv
-    http://localhost:8080
-
-## Build and run the container localy
-
-### Build Docker Image
-
-    cd team-srv
-    docker build -t -e APPLICATION_VERSION=local team-srv:local .
-    
-### Run Docker container locally
-
-    docker run -it --rm -p 8080:8080 team-srv:local
-
-## Build and Push Docker Image to Azure Container Repo
-
-    cd team-srv
-    TAG=$(date +%s); echo $TAG
-    IMAGE_NAME="teamsrvdevmichael.azurecr.io/team-srv:$TAG"; echo $IMAGE_NAME
-    docker build --build-arg application_version=$TAG -t $IMAGE_NAME .
-    az login
-    az acr login -n teamsrvdevmichael   
-    docker push $IMAGE_NAME
-
----
-
-### Running a named image detached
-
-    cd team-srv
-    docker run -itd -p 8080:8080 -v $(pwd):/go/src/app -w /go/src/app golang:1.21.3-alpine3.18
-    docker exec -it go_server sh
-    docker rm -f go_server
+The service is then at http://localhost:8080.

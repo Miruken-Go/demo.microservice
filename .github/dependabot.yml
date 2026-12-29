@@ -1,0 +1,14 @@
+# Opens pull requests for new miruken releases and other dependencies.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directories: ["/adb2c", "/team", "/team-api", "/team-srv"]
+    schedule:
+      interval: weekly
+    groups:
+      miruken:
+        patterns: ["github.com/miruken-go/miruken*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

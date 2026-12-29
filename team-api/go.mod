@@ -1,7 +1,7 @@
 module github.com/miruken-go/demo.microservice/team-api
 
-go 1.26.5
+go 1.27.5
 
-require github.com/miruken-go/miruken v0.32.3
+require github.com/miruken-go/miruken v0.33.0
 
-require dario.cat/mergo v1.0.2 // indirect
+require dario.cat/mergo v1.1.0 // indirect
