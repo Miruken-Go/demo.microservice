@@ -5,7 +5,6 @@ package principal
 import (
 	context0 "context"
 	"encoding/json"
-	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -15,6 +14,7 @@ import (
 	"github.com/miruken-go/demo.microservice/adb2c/api"
 	"github.com/miruken-go/demo.microservice/adb2c/azure/db"
 	"github.com/miruken-go/demo.microservice/adb2c/azure/internal/model"
+	"github.com/miruken-go/demo.microservice/adb2c/internal/hierarchy"
 	"github.com/miruken-go/miruken/v2"
 	"github.com/miruken-go/miruken/v2/args"
 	"github.com/miruken-go/miruken/v2/handles"
@@ -225,74 +225,25 @@ func (h *Handler) Expand(
 ) *promise.Promise[[]api.Principal] {
 	return promise.New(ctx, func(
 		resolve func([]api.Principal), reject func(error), _ func(func())) {
-		queue := make(map[string][]string, len(expand.PrincipalIDs))
-		for _, pid := range expand.PrincipalIDs {
-			if _, ok := queue[pid]; !ok {
-				queue[pid] = []string{pid}
-			}
-		}
-
 		if ctx == nil {
 			ctx = context0.Background()
 		}
 
-		ids := make([]string, 0, len(queue))
-		principals := make(map[string]api.Principal, len(expand.PrincipalIDs))
-		pk := azcosmos.NewPartitionKeyString(expand.Scope)
-
-		for len(queue) > 0 {
-			for pid := range queue {
-				if _, found := principals[pid]; found {
-					continue
-				}
-				ids = append(ids, pid)
-			}
-
-			if len(ids) == 0 {
-				break
-			}
-
-			next := make(map[string][]string)
-			queryPager := h.principals.NewQueryItemsPager(
-				"SELECT * FROM p WHERE ARRAY_CONTAINS(@ids, p.id)",
-				pk, &azcosmos.QueryOptions{QueryParameters: []azcosmos.QueryParameter{
-					{Name: "@ids", Value: ids}},
-				})
-
-			for queryPager.More() {
-				queryResponse, err := queryPager.NextPage(ctx)
-				if err != nil {
-					reject(err)
-					return
-				}
-				for _, item := range queryResponse.Items {
-					var principal model.Principal
-					if err := json.Unmarshal(item, &principal); err != nil {
-						reject(err)
-						return
-					}
-					path := queue[principal.ID]
-					for _, childID := range principal.IncludedIDs {
-						if slices.Contains(path, childID) {
-							reject(fmt.Errorf("circular reference detected: %s", childID))
-							return
-						}
-						next[childID] = append(path, childID)
-					}
-					principals[principal.ID] = principal.ToAPI()
-				}
-			}
-
-			if expand.Squash {
-				squash(queue, principals)
-			}
-
-			queue = next
-			ids = ids[:0]
+		source := &principalSource{
+			handler:    h,
+			ctx:        ctx,
+			pk:         azcosmos.NewPartitionKeyString(expand.Scope),
+			squash:     expand.Squash,
+			principals: make(map[string]api.Principal, len(expand.PrincipalIDs)),
+		}
+		if err := hierarchy.Expand(expand.PrincipalIDs, source); err != nil {
+			reject(err)
+			return
 		}
 
 		resolve(slices.AppendSeq(
-			make([]api.Principal, 0, len(principals)), maps.Values(principals)))
+			make([]api.Principal, 0, len(source.principals)),
+			maps.Values(source.principals)))
 	})
 }
 
@@ -340,55 +291,46 @@ func (h *Handler) Implied(
 			ctx = context0.Background()
 		}
 
-		queue := implied.PrincipalIDs
-		ids := make([]string, 0, len(queue))
-		principals := make(map[string]struct{}, len(queue))
 		pk := azcosmos.NewPartitionKeyString(implied.Scope)
-
-		for len(queue) > 0 {
-			for _, pid := range queue {
-				if _, found := principals[pid]; found {
-					continue
-				}
-				principals[pid] = struct{}{}
-				ids = append(ids, pid)
-			}
-
-			if len(ids) == 0 {
-				break
-			}
-
-			queryPager := h.principals.NewQueryItemsPager(
-				"SELECT * FROM p WHERE ARRAY_LENGTH(SetIntersect(p.includedIds, @ids)) != 0",
-				pk, &azcosmos.QueryOptions{QueryParameters: []azcosmos.QueryParameter{
-					{Name: "@ids", Value: ids}},
-				})
-
-			for queryPager.More() {
-				queryResponse, err := queryPager.NextPage(ctx)
-				if err != nil {
-					reject(err)
-					return
-				}
-				queue := queue[:0]
-				for _, item := range queryResponse.Items {
-					var principal model.Principal
-					if err := json.Unmarshal(item, &principal); err != nil {
-						reject(err)
-						return
-					}
-					queue = append(queue, principal.ID)
-				}
-			}
-			ids = ids[:0]
-		}
-
-		result := make([]string, 0, len(principals))
-		for pid := range principals {
-			result = append(result, pid)
+		result, err := hierarchy.Implied(implied.PrincipalIDs,
+			func(ids []string) ([]string, error) {
+				return h.parentsOf(ctx, pk, ids)
+			})
+		if err != nil {
+			reject(err)
+			return
 		}
 		resolve(result)
 	})
+}
+
+// parentsOf returns the ids of the principals that directly include any of ids.
+func (h *Handler) parentsOf(
+	ctx context0.Context,
+	pk azcosmos.PartitionKey,
+	ids []string,
+) ([]string, error) {
+	queryPager := h.principals.NewQueryItemsPager(
+		"SELECT * FROM p WHERE ARRAY_LENGTH(SetIntersect(p.includedIds, @ids)) != 0",
+		pk, &azcosmos.QueryOptions{QueryParameters: []azcosmos.QueryParameter{
+			{Name: "@ids", Value: ids}},
+		})
+
+	var parents []string
+	for queryPager.More() {
+		queryResponse, err := queryPager.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, item := range queryResponse.Items {
+			var principal model.Principal
+			if err := json.Unmarshal(item, &principal); err != nil {
+				return nil, err
+			}
+			parents = append(parents, principal.ID)
+		}
+	}
+	return parents, nil
 }
 
 func (h *Handler) setValidationRules(
