@@ -4,20 +4,20 @@ go 1.27.5
 
 require (
 	github.com/getkin/kin-openapi v0.154.0
+	github.com/go-logr/logr v1.4.4
 	github.com/go-logr/zerologr v1.2.3
 	github.com/go-playground/universal-translator v0.18.2
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/knadh/koanf/parsers/yaml v1.1.1
 	github.com/knadh/koanf/providers/file v1.2.1
 	github.com/knadh/koanf/v2 v2.4.1
-	github.com/miruken-go/demo.microservice/team-api v0.9.0
+	github.com/miruken-go/demo.microservice/team-api v0.9.1
 	github.com/miruken-go/miruken/api/http/httpsrv/openapi/v2 v2.1.0
 	github.com/miruken-go/miruken/config/koanf/v2 v2.1.0
 	github.com/miruken-go/miruken/security/jwt/v2 v2.1.0
 	github.com/miruken-go/miruken/v2 v2.1.0
 	github.com/miruken-go/miruken/validates/play/v2 v2.1.0
 	github.com/rs/zerolog v1.35.1
-	golang.org/x/net v0.65.0
 )
 
 require (
@@ -27,7 +27,6 @@ require (
 	github.com/Rican7/conjson v0.1.0 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.17 // indirect
-	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-openapi/jsonpointer v1.0.5 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-viper/mapstructure/v2 v2.6.0 // indirect
