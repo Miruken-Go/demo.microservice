@@ -109,7 +109,7 @@ func main() {
 	docs := openapiGen.Docs()
 
 	// polymorphic api endpoints
-	h := httpsrv.Api(ctx,
+	h := httpsrv.API(ctx,
 		auth.WithFlowAlias("login.oauth").Bearer(),
 	)
 
@@ -121,7 +121,7 @@ func main() {
 	mux.Handle("/publish/", h)
 	mux.Handle("/openapi", openapi.Handler(docs, true))
 	mux.Handle("/", ui.Handler("", docs, &openapi.Config{
-		ClientId: "35aacb63-777d-4320-9905-92a106af4558",
+		ClientID: "35aacb63-777d-4320-9905-92a106af4558",
 	}))
 
 	// register pprof handlers

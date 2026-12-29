@@ -68,8 +68,9 @@ update-miruken:
 	@test -n "$(TO)" || { echo "set TO=vX.Y.Z"; exit 1; }
 	@major=$$(echo "$(TO)" | sed 's/^v//; s/\..*//'); \
 		if [ $$major -ge 2 ]; then GOWORK=off go run scripts/major.go -to $$major -dep github.com/miruken-go/miruken; fi
-	@set -e; for m in $(MODULES); do echo "==> update $$m"; ( cd $$m && \
-		for p in $$(go mod edit -json | grep -o '"Path": "github.com/miruken-go/miruken[^"]*"' | cut -d'"' -f4); do \
+	@major=$$(echo "$(TO)" | sed 's/^v//; s/\..*//'); suffix=; [ $$major -lt 2 ] || suffix=/v$$major; \
+	set -e; for m in $(MODULES); do echo "==> update $$m"; ( cd $$m && \
+		for p in $$(go mod edit -json | grep -o '"Path": "github.com/miruken-go/miruken[^"]*"' | cut -d'"' -f4 | grep "$$suffix\$$"); do \
 			GOWORK=off go mod edit -require=$$p@$(TO); done && GOWORK=off go mod tidy ); done
 
 # Rename this repository's module paths for the next major version after the

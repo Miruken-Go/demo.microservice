@@ -2,7 +2,11 @@
 
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 const root = "github.com/o/r"
 
@@ -45,5 +49,29 @@ func TestGoMod(t *testing.T) {
 		"replace github.com/o/r/v2 => ../\n"
 	if got := goMod([]byte(src), names, 2); string(got) != want {
 		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+// An old requirement can linger, indirectly, beside modules already moved.
+func TestDepLeavesMovedModulesAlone(t *testing.T) {
+	mod := filepath.Join(t.TempDir(), "go.mod")
+	before := "module m\n\nrequire (\n" +
+		"\tgithub.com/o/r v0.3.0 // indirect\n" +
+		"\tgithub.com/o/r/sub/v2 v2.0.0\n" +
+		"\tgithub.com/o/r/v2 v2.0.0\n)\n"
+	if err := os.WriteFile(mod, []byte(before), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	names, err := plan([]string{mod}, 2, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	src := "package p\n\nimport (\n\t\"github.com/o/r/sub/v2/x\"\n\t\"github.com/o/r/v2/pkg\"\n)\n"
+	if got := goSource([]byte(src), longestFirst(names), names); string(got) != src {
+		t.Fatalf("moved imports changed:\n%s", got)
+	}
+	if got := goMod([]byte(before), names, 2); string(got) != before {
+		t.Fatalf("go.mod changed:\n%s", got)
 	}
 }

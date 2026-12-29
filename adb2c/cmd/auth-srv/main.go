@@ -95,12 +95,12 @@ func main() {
 						Type: "oauth2",
 						Flows: &openapi3.OAuthFlows{
 							Implicit: &openapi3.OAuthFlow{
-								AuthorizationURL: appConfig.OpenApi.AuthorizationUrl,
-								TokenURL:         appConfig.OpenApi.TokenUrl,
+								AuthorizationURL: appConfig.OpenApi.AuthorizationURL,
+								TokenURL:         appConfig.OpenApi.TokenURL,
 								Scopes:           appConfig.OpenApi.ScopeMap(),
 							},
 						},
-						OpenIdConnectUrl: appConfig.OpenApi.OpenIdConnectUrl,
+						OpenIdConnectUrl: appConfig.OpenApi.OpenIDConnectURL,
 					},
 				},
 			},
@@ -128,7 +128,7 @@ func main() {
 	defer ctx.End(nil)
 
 	// Polymorphic api endpoints
-	poly := httpsrv.Api(ctx,
+	poly := httpsrv.API(ctx,
 		auth.WithFlowAlias("Login.OAuth").Bearer().Required(),
 	)
 

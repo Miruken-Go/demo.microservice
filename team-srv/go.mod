@@ -8,11 +8,11 @@ require (
 	github.com/knadh/koanf/providers/env/v2 v2.0.2
 	github.com/knadh/koanf/v2 v2.4.1
 	github.com/miruken-go/demo.microservice/team v0.8.8
-	github.com/miruken-go/miruken/api/http/httpsrv/openapi/v2 v2.0.0
-	github.com/miruken-go/miruken/config/koanf/v2 v2.0.0
-	github.com/miruken-go/miruken/security/jwt/v2 v2.0.0
-	github.com/miruken-go/miruken/v2 v2.0.0
-	github.com/miruken-go/miruken/validates/play/v2 v2.0.0
+	github.com/miruken-go/miruken/api/http/httpsrv/openapi/v2 v2.1.0
+	github.com/miruken-go/miruken/config/koanf/v2 v2.1.0
+	github.com/miruken-go/miruken/security/jwt/v2 v2.1.0
+	github.com/miruken-go/miruken/v2 v2.1.0
+	github.com/miruken-go/miruken/validates/play/v2 v2.1.0
 	github.com/rs/zerolog v1.35.1
 )
 
