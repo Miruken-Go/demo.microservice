@@ -11,9 +11,9 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	msgraphsdk "github.com/microsoftgraph/msgraph-sdk-go"
 	msgraphsdkgo "github.com/microsoftgraph/msgraph-sdk-go"
-	"github.com/miruken-go/miruken/config"
-	"github.com/miruken-go/miruken/provides"
-	"github.com/miruken-go/miruken/security"
+	"github.com/miruken-go/miruken/v2/config"
+	"github.com/miruken-go/miruken/v2/provides"
+	"github.com/miruken-go/miruken/v2/security"
 )
 
 type (

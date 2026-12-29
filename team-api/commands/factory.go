@@ -1,7 +1,7 @@
 package commands
 
 import (
-	"github.com/miruken-go/miruken/creates"
+	"github.com/miruken-go/miruken/v2/creates"
 )
 
 //go:generate $GOPATH/bin/miruken -tests

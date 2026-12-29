@@ -1,6 +1,6 @@
 package api
 
-import "github.com/miruken-go/miruken/creates"
+import "github.com/miruken-go/miruken/v2/creates"
 
 //go:generate $GOPATH/bin/miruken -tests
 

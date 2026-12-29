@@ -10,9 +10,9 @@ import (
 
 	"github.com/go-logr/logr"
 	api2 "github.com/miruken-go/demo.microservice/adb2c/api"
-	"github.com/miruken-go/miruken"
-	"github.com/miruken-go/miruken/api"
-	"github.com/miruken-go/miruken/args"
+	"github.com/miruken-go/miruken/v2"
+	"github.com/miruken-go/miruken/v2/api"
+	"github.com/miruken-go/miruken/v2/args"
 )
 
 type (

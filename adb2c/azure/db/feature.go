@@ -5,7 +5,7 @@ import (
 
 	"github.com/Azure/azure-sdk-for-go/sdk/data/azcosmos"
 	"github.com/jmoiron/sqlx"
-	"github.com/miruken-go/miruken/setup"
+	"github.com/miruken-go/miruken/v2/setup"
 )
 
 // Installer enables azure cosmos support.

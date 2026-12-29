@@ -7,8 +7,8 @@ import (
 	"github.com/miruken-go/demo.microservice/adb2c/azure/principal"
 	"github.com/miruken-go/demo.microservice/adb2c/azure/subject"
 	"github.com/miruken-go/demo.microservice/adb2c/azure/user"
-	"github.com/miruken-go/miruken/setup"
-	play "github.com/miruken-go/miruken/validates/play"
+	"github.com/miruken-go/miruken/v2/setup"
+	play "github.com/miruken-go/miruken/validates/play/v2"
 )
 
 var Feature = setup.FeatureSet(

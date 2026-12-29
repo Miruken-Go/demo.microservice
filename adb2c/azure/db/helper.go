@@ -10,7 +10,7 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/data/azcosmos"
 	"github.com/go-logr/logr"
-	"github.com/miruken-go/miruken/promise"
+	"github.com/miruken-go/miruken/v2/promise"
 	"golang.org/x/net/context"
 )
 

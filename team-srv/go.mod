@@ -8,11 +8,11 @@ require (
 	github.com/knadh/koanf/providers/env/v2 v2.0.2
 	github.com/knadh/koanf/v2 v2.4.1
 	github.com/miruken-go/demo.microservice/team v0.8.8
-	github.com/miruken-go/miruken v0.33.0
-	github.com/miruken-go/miruken/api/http/httpsrv/openapi v0.33.0
-	github.com/miruken-go/miruken/config/koanf v0.33.0
-	github.com/miruken-go/miruken/security/jwt v0.33.0
-	github.com/miruken-go/miruken/validates/play v0.33.0
+	github.com/miruken-go/miruken/api/http/httpsrv/openapi/v2 v2.0.0
+	github.com/miruken-go/miruken/config/koanf/v2 v2.0.0
+	github.com/miruken-go/miruken/security/jwt/v2 v2.0.0
+	github.com/miruken-go/miruken/v2 v2.0.0
+	github.com/miruken-go/miruken/validates/play/v2 v2.0.0
 	github.com/rs/zerolog v1.35.1
 )
 
@@ -34,6 +34,9 @@ require (
 	github.com/mattn/go-colorable v0.1.15 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/miruken-go/demo.microservice/team-api v0.8.9 // indirect
+	github.com/miruken-go/miruken v0.32.3 // indirect
+	github.com/miruken-go/miruken/security/jwt v0.1.0 // indirect
+	github.com/miruken-go/miruken/validates/play v0.1.0 // indirect
 	github.com/mitchellh/copystructure v1.2.0 // indirect
 	github.com/mitchellh/reflectwalk v1.0.2 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect

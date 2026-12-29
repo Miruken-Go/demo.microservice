@@ -8,13 +8,13 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/miruken-go/demo.microservice/team-api/commands"
 	"github.com/miruken-go/demo.microservice/team-api/data"
-	"github.com/miruken-go/miruken/api"
-	"github.com/miruken-go/miruken/args"
-	"github.com/miruken-go/miruken/handles"
-	"github.com/miruken-go/miruken/security"
-	"github.com/miruken-go/miruken/security/authorizes"
-	"github.com/miruken-go/miruken/security/principal"
-	play "github.com/miruken-go/miruken/validates/play"
+	"github.com/miruken-go/miruken/v2/api"
+	"github.com/miruken-go/miruken/v2/args"
+	"github.com/miruken-go/miruken/v2/handles"
+	"github.com/miruken-go/miruken/v2/security"
+	"github.com/miruken-go/miruken/v2/security/authorizes"
+	"github.com/miruken-go/miruken/v2/security/principal"
+	play "github.com/miruken-go/miruken/validates/play/v2"
 )
 
 func (h *Handler) InitCreate(

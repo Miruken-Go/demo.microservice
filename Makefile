@@ -22,7 +22,7 @@ endif
 VERSION ?= v$(shell dotnet tool restore >/dev/null && dotnet gitversion --show-variable MajorMinorPatch)
 
 .DEFAULT_GOAL := ci
-.PHONY: ci build vet test images push-images version release release-dry-run update-miruken
+.PHONY: ci build vet test images push-images version release release-dry-run update-miruken major
 
 ci: build vet test
 
@@ -33,6 +33,7 @@ vet:
 	@set -e; for m in $(MODULES); do echo "==> vet $$m"; (cd $$m && go vet ./...); done
 
 test:
+	@cd scripts && GOWORK=off go test -count=1 major.go major_test.go
 	@set -e; for m in $(MODULES); do echo "==> test $$m"; (cd $$m && go test -race -count=1 ./...); done
 
 images:
@@ -56,9 +57,17 @@ release-dry-run:
 release:
 	@PUSH=1 scripts/release.sh $(LAYERS)
 
-# make update-miruken TO=v0.33.0
+# make update-miruken TO=v2.1.0
+# A new major version also renames the imports.
 update-miruken:
 	@test -n "$(TO)" || { echo "set TO=vX.Y.Z"; exit 1; }
+	@major=$$(echo "$(TO)" | sed 's/^v//; s/\..*//'); \
+		if [ $$major -ge 2 ]; then GOWORK=off go run scripts/major.go -to $$major -dep github.com/miruken-go/miruken; fi
 	@set -e; for m in $(MODULES); do echo "==> update $$m"; ( cd $$m && \
 		for p in $$(go mod edit -json | grep -o '"Path": "github.com/miruken-go/miruken[^"]*"' | cut -d'"' -f4); do \
 			GOWORK=off go mod edit -require=$$p@$(TO); done && GOWORK=off go mod tidy ); done
+
+# Rename this repository's module paths for the next major version after the
+# last release, or for TO=N.  Needed from 2.0.0; review and commit the result.
+major:
+	@GOWORK=off go run scripts/major.go -to $(or $(TO),$(shell git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null | sed 's/^v//; s/\..*//' | awk '{print $$1 + 1}'))

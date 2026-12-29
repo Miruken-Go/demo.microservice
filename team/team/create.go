@@ -8,14 +8,14 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/miruken-go/demo.microservice/team-api/commands"
 	"github.com/miruken-go/demo.microservice/team-api/data"
-	"github.com/miruken-go/miruken"
-	"github.com/miruken-go/miruken/api"
-	"github.com/miruken-go/miruken/args"
-	"github.com/miruken-go/miruken/handles"
-	"github.com/miruken-go/miruken/promise"
-	"github.com/miruken-go/miruken/security/authorizes"
-	"github.com/miruken-go/miruken/security/jwt"
-	play "github.com/miruken-go/miruken/validates/play"
+	"github.com/miruken-go/miruken/v2"
+	"github.com/miruken-go/miruken/v2/api"
+	"github.com/miruken-go/miruken/v2/args"
+	"github.com/miruken-go/miruken/v2/handles"
+	"github.com/miruken-go/miruken/v2/promise"
+	"github.com/miruken-go/miruken/v2/security/authorizes"
+	"github.com/miruken-go/miruken/security/jwt/v2"
+	play "github.com/miruken-go/miruken/validates/play/v2"
 )
 
 type (

@@ -6,8 +6,8 @@ import (
 	"github.com/miruken-go/demo.microservice/team-api/commands"
 	"github.com/miruken-go/demo.microservice/team-api/data"
 	"github.com/miruken-go/demo.microservice/team-api/queries"
-	"github.com/miruken-go/miruken/handles"
-	play "github.com/miruken-go/miruken/validates/play"
+	"github.com/miruken-go/miruken/v2/handles"
+	play "github.com/miruken-go/miruken/validates/play/v2"
 )
 
 //go:generate $GOPATH/bin/miruken -tests

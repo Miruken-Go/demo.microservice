@@ -8,9 +8,9 @@ import (
 	graphusers "github.com/microsoftgraph/msgraph-sdk-go/users"
 	"github.com/miruken-go/demo.microservice/adb2c/api"
 	"github.com/miruken-go/demo.microservice/adb2c/azure/graph"
-	"github.com/miruken-go/miruken/args"
-	"github.com/miruken-go/miruken/handles"
-	"github.com/miruken-go/miruken/security/authorizes"
+	"github.com/miruken-go/miruken/v2/args"
+	"github.com/miruken-go/miruken/v2/handles"
+	"github.com/miruken-go/miruken/v2/security/authorizes"
 )
 
 //go:generate $GOPATH/bin/miruken -tests

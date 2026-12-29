@@ -3,7 +3,7 @@ package team
 import (
 	"github.com/miruken-go/demo.microservice/team-api/data"
 	"github.com/miruken-go/demo.microservice/team-api/queries"
-	"github.com/miruken-go/miruken/handles"
+	"github.com/miruken-go/miruken/v2/handles"
 )
 
 //go:generate $GOPATH/bin/miruken -tests

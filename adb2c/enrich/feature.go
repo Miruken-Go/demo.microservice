@@ -2,8 +2,8 @@ package enrich
 
 import (
 	auth2 "github.com/miruken-go/demo.microservice/adb2c/azure"
-	"github.com/miruken-go/miruken/security/password"
-	"github.com/miruken-go/miruken/setup"
+	"github.com/miruken-go/miruken/v2/security/password"
+	"github.com/miruken-go/miruken/v2/setup"
 )
 
 // Installer enables Azure ADB2C token enrichment.

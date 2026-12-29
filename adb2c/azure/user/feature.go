@@ -2,7 +2,7 @@
 
 package user
 
-import "github.com/miruken-go/miruken/setup"
+import "github.com/miruken-go/miruken/v2/setup"
 
 var Feature setup.Feature = setup.FeatureFunc(func(setup *setup.Builder) error {
 	setup.Specs(

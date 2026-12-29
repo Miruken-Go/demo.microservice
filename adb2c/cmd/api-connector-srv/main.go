@@ -13,12 +13,12 @@ import (
 	"github.com/knadh/koanf/providers/env/v2"
 	"github.com/knadh/koanf/v2"
 	"github.com/miruken-go/demo.microservice/adb2c/enrich"
-	"github.com/miruken-go/miruken/api/http/httpsrv"
-	"github.com/miruken-go/miruken/api/http/httpsrv/auth"
-	"github.com/miruken-go/miruken/config"
-	koanfp "github.com/miruken-go/miruken/config/koanf"
-	"github.com/miruken-go/miruken/logs"
-	"github.com/miruken-go/miruken/setup"
+	"github.com/miruken-go/miruken/v2/api/http/httpsrv"
+	"github.com/miruken-go/miruken/v2/api/http/httpsrv/auth"
+	"github.com/miruken-go/miruken/v2/config"
+	koanfp "github.com/miruken-go/miruken/config/koanf/v2"
+	"github.com/miruken-go/miruken/v2/logs"
+	"github.com/miruken-go/miruken/v2/setup"
 	"github.com/rs/zerolog"
 )
 

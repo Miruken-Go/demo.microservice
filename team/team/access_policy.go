@@ -2,7 +2,7 @@ package team
 
 import (
 	"github.com/miruken-go/demo.microservice/team-api/commands"
-	"github.com/miruken-go/miruken/security/authorizes"
+	"github.com/miruken-go/miruken/v2/security/authorizes"
 )
 
 // AccessPolicy holds the authorization policies for actions in this

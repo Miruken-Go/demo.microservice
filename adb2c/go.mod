@@ -3,7 +3,7 @@ module github.com/miruken-go/demo.microservice/adb2c
 go 1.27.5
 
 require (
-	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.23.3
+	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.1
 	github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.15.0
 	github.com/Azure/azure-sdk-for-go/sdk/data/azcosmos v1.5.0
 	github.com/btnguyen2k/gocosmos v1.1.0
@@ -21,11 +21,11 @@ require (
 	github.com/knadh/koanf/v2 v2.4.1
 	github.com/microsoftgraph/msgraph-sdk-go v1.109.0
 	github.com/microsoftgraph/msgraph-sdk-go-core v1.4.1
-	github.com/miruken-go/miruken v0.33.0
-	github.com/miruken-go/miruken/api/http/httpsrv/openapi v0.33.0
-	github.com/miruken-go/miruken/config/koanf v0.33.0
-	github.com/miruken-go/miruken/security/jwt v0.33.0
-	github.com/miruken-go/miruken/validates/play v0.33.0
+	github.com/miruken-go/miruken/api/http/httpsrv/openapi/v2 v2.0.0
+	github.com/miruken-go/miruken/config/koanf/v2 v2.0.0
+	github.com/miruken-go/miruken/security/jwt/v2 v2.0.0
+	github.com/miruken-go/miruken/v2 v2.0.0
+	github.com/miruken-go/miruken/validates/play/v2 v2.0.0
 	github.com/rs/zerolog v1.35.1
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/net v0.65.0
@@ -33,7 +33,7 @@ require (
 
 require (
 	dario.cat/mergo v1.1.0 // indirect
-	github.com/Azure/azure-sdk-for-go/sdk/internal v1.13.0 // indirect
+	github.com/Azure/azure-sdk-for-go/sdk/internal v1.13.1 // indirect
 	github.com/AzureAD/microsoft-authentication-library-for-go v1.10.1 // indirect
 	github.com/MicahParks/jwkset v0.13.0 // indirect
 	github.com/MicahParks/keyfunc/v3 v3.9.2 // indirect

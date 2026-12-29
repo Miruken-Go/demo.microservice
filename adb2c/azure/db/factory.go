@@ -10,11 +10,11 @@ import (
 	_ "github.com/btnguyen2k/gocosmos"
 	"github.com/go-logr/logr"
 	"github.com/jmoiron/sqlx"
-	"github.com/miruken-go/miruken"
-	"github.com/miruken-go/miruken/args"
-	"github.com/miruken-go/miruken/config"
-	"github.com/miruken-go/miruken/promise"
-	"github.com/miruken-go/miruken/provides"
+	"github.com/miruken-go/miruken/v2"
+	"github.com/miruken-go/miruken/v2/args"
+	"github.com/miruken-go/miruken/v2/config"
+	"github.com/miruken-go/miruken/v2/promise"
+	"github.com/miruken-go/miruken/v2/provides"
 )
 
 type (

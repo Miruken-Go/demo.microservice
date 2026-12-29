@@ -12,12 +12,12 @@ import (
 	"github.com/miruken-go/demo.microservice/adb2c/api"
 	"github.com/miruken-go/demo.microservice/adb2c/azure/db"
 	"github.com/miruken-go/demo.microservice/adb2c/azure/internal/model"
-	"github.com/miruken-go/miruken"
-	"github.com/miruken-go/miruken/args"
-	"github.com/miruken-go/miruken/handles"
-	"github.com/miruken-go/miruken/promise"
-	"github.com/miruken-go/miruken/security/authorizes"
-	play "github.com/miruken-go/miruken/validates/play"
+	"github.com/miruken-go/miruken/v2"
+	"github.com/miruken-go/miruken/v2/args"
+	"github.com/miruken-go/miruken/v2/handles"
+	"github.com/miruken-go/miruken/v2/promise"
+	"github.com/miruken-go/miruken/v2/security/authorizes"
+	play "github.com/miruken-go/miruken/validates/play/v2"
 	"golang.org/x/net/context"
 )
 
