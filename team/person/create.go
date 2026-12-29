@@ -50,7 +50,7 @@ func (h *Handler) Create(
 	_ *struct{ args.Optional }, parts api.PartContainer,
 ) (any, error) {
 	person := data.Person{
-		Id:        atomic.AddInt32(&h.nextId, 1),
+		ID:        atomic.AddInt32(&h.nextID, 1),
 		FirstName: create.FirstName,
 		LastName:  create.LastName,
 		BirthDate: create.BirthDate,

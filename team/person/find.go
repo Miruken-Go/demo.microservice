@@ -16,7 +16,7 @@ type (
 	Handler struct {
 		play.Validates1[*commands.CreatePerson]
 		play.Validates2[*commands.UpdatePerson]
-		nextId int32
+		nextID int32
 	}
 )
 
@@ -24,6 +24,6 @@ func (h *Handler) Find(
 	_ *handles.It, find queries.FindPeople,
 ) ([]data.Person, error) {
 	return []data.Person{
-		{Id: 1, FirstName: "John", LastName: "Smith", BirthDate: time.Now()},
+		{ID: 1, FirstName: "John", LastName: "Smith", BirthDate: time.Now()},
 	}, nil
 }

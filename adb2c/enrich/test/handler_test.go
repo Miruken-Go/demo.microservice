@@ -70,7 +70,7 @@ func (suite *EnrichTestSuite) TearDownTest() {
 func (suite *EnrichTestSuite) TestHandler() {
 	suite.Run("Enrich Claims", func() {
 		enrichRequest := enrich.Request{
-			ObjectId: "123456789",
+			ObjectID: "123456789",
 			Scope:    "domain1/Roles domain1/Groups domain1/Entitlements",
 		}
 
@@ -117,7 +117,7 @@ func (suite *EnrichTestSuite) Get(
 		authorizes.Required
 	}, get api2.GetSubject,
 ) api2.Subject {
-	return api2.Subject{Id: get.SubjectId}
+	return api2.Subject{ID: get.SubjectID}
 }
 
 func TestEnrichTestSuite(t *testing.T) {

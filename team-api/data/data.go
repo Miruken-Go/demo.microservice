@@ -6,7 +6,7 @@ type (
 	Color int
 
 	Person struct {
-		Id        int32
+		ID        int32
 		FirstName string
 		LastName  string
 		BirthDate time.Time
@@ -27,7 +27,7 @@ type (
 	}
 
 	Team struct {
-		Id      int32
+		ID      int32
 		Name    string
 		Color   Color
 		Coach   *Coach

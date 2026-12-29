@@ -28,7 +28,7 @@ type (
 	//   objectId - the objectId of the user in ADB2C
 	//   scope - the scope of the token to enrich
 	Request struct {
-		ObjectId string `json:"objectId"`
+		ObjectID string `json:"objectId"`
 		Scope    string `json:"scope"`
 	}
 )
@@ -55,8 +55,8 @@ func (e *Handler) ServeHTTP(
 		return
 	}
 
-	objectId := request.ObjectId
-	if objectId == "" {
+	objectID := request.ObjectID
+	if objectID == "" {
 		http.Error(w, "objectId is required", http.StatusUnprocessableEntity)
 		return
 	}
@@ -67,7 +67,7 @@ func (e *Handler) ServeHTTP(
 		return
 	}
 
-	e.logger.Info("Enrich enrich", "ObjectId", objectId, "Scope", scope)
+	e.logger.Info("Enrich enrich", "ObjectId", objectID, "Scope", scope)
 
 	domain, principals, err := e.parseScope(scope)
 	if err != nil {
@@ -79,7 +79,7 @@ func (e *Handler) ServeHTTP(
 
 	var claims map[string]any
 
-	s, ps, err := api.Send[api2.Subject](h, api2.GetSubject{SubjectId: objectId})
+	s, ps, err := api.Send[api2.Subject](h, api2.GetSubject{SubjectID: objectID})
 	if ps != nil {
 		s, err = ps.Await()
 	}
@@ -112,23 +112,23 @@ func (e *Handler) getClaims(
 ) (map[string]any, error) {
 	claims := make(map[string]any)
 
-	var principalIds []string
+	var principalIDs []string
 	for _, sp := range scopedPrincipals {
 		if sp.Scope == domain {
 			for _, p := range sp.Principals {
-				principalIds = append(principalIds, p.Id)
+				principalIDs = append(principalIDs, p.ID)
 			}
 			break
 		}
 	}
 
-	if len(principalIds) == 0 {
+	if len(principalIDs) == 0 {
 		return claims, nil
 	}
 
 	ep, epp, err := api.Send[[]api2.Principal](h, api2.ExpandPrincipals{
 		Scope:        domain,
-		PrincipalIds: principalIds,
+		PrincipalIDs: principalIDs,
 		Squash:       true,
 	})
 	if epp != nil {

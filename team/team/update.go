@@ -25,14 +25,14 @@ func (i *UpdateIntegrity) Constructor(
 	return i.WithRules(
 		play.Rules{
 			play.Type[commands.UpdateTeam](map[string]string{
-				"Id":   "required,gt=0",
+				"ID":   "required,gt=0",
 				"Name": "omitempty,min=1",
 			}),
 			play.Type[data.Coach](map[string]string{
 				"License": "omitempty,len=10",
 			}),
 			play.Type[data.Person](map[string]string{
-				"Id":        "required,gt=0",
+				"ID":        "required,gt=0",
 				"FirstName": "omitempty,min=1",
 				"LastName":  "omitempty,min=1",
 				"BirthDate": "notfuture",
@@ -50,7 +50,7 @@ func (h *Handler) Update(
 	if coach := update.Coach; coach != nil {
 		cp, _, err := api.Send[data.Person](composer,
 			&commands.UpdatePerson{
-				Id:        coach.Person.Id,
+				ID:        coach.Person.ID,
 				FirstName: coach.Person.FirstName,
 				LastName:  coach.Person.LastName,
 				BirthDate: coach.Person.BirthDate,
@@ -63,7 +63,7 @@ func (h *Handler) Update(
 	if manager := update.Manager; manager != nil {
 		mp, _, err := api.Send[data.Person](composer,
 			&commands.UpdatePerson{
-				Id:        manager.Person.Id,
+				ID:        manager.Person.ID,
 				FirstName: manager.Person.FirstName,
 				LastName:  manager.Person.LastName,
 				BirthDate: manager.Person.BirthDate,
@@ -74,7 +74,7 @@ func (h *Handler) Update(
 		manager.Person = &mp
 	}
 	return promise.Resolve(data.Team{
-		Id:      update.Id,
+		ID:      update.ID,
 		Name:    update.Name,
 		Coach:   update.Coach,
 		Manager: update.Manager,

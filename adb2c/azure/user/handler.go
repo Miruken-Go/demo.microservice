@@ -49,7 +49,7 @@ func (h *Handler) List(
 	col := result.GetValue()
 	users := make([]api.User, len(col))
 	for i, user := range col {
-		ToApi(user, &users[i])
+		ToAPI(user, &users[i])
 	}
 
 	return users, nil

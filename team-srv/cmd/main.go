@@ -34,11 +34,11 @@ type Config struct {
 	App struct {
 		Version string
 		Source  struct {
-			Url string
+			URL string
 		}
 	}
 	Server  httpsrv.Config
-	OpenApi openapi.Config
+	OpenAPI openapi.Config
 }
 
 func main() {
@@ -78,7 +78,7 @@ func main() {
 		},
 		ExternalDocs: &openapi3.ExternalDocs{
 			Description: "team-srv/" + appConfig.App.Version,
-			URL:         appConfig.App.Source.Url,
+			URL:         appConfig.App.Source.URL,
 		},
 		Components: &openapi3.Components{
 			SecuritySchemes: openapi3.SecuritySchemes{
@@ -87,18 +87,18 @@ func main() {
 						Type: "oauth2",
 						Flows: &openapi3.OAuthFlows{
 							Implicit: &openapi3.OAuthFlow{
-								AuthorizationURL: appConfig.OpenApi.AuthorizationURL,
-								TokenURL:         appConfig.OpenApi.TokenURL,
-								Scopes:           appConfig.OpenApi.ScopeMap(),
+								AuthorizationURL: appConfig.OpenAPI.AuthorizationURL,
+								TokenURL:         appConfig.OpenAPI.TokenURL,
+								Scopes:           appConfig.OpenAPI.ScopeMap(),
 							},
 						},
-						OpenIdConnectUrl: appConfig.OpenApi.OpenIDConnectURL,
+						OpenIdConnectUrl: appConfig.OpenAPI.OpenIDConnectURL,
 					},
 				},
 			},
 		},
 		Security: openapi3.SecurityRequirements{
-			{"team_auth": appConfig.OpenApi.ScopeNames()},
+			{"team_auth": appConfig.OpenAPI.ScopeNames()},
 		},
 	})
 
@@ -133,7 +133,7 @@ func main() {
 	// OpenAPI document and swagger endpoints
 	docs := openapiGen.Docs()
 	mux.Handle("/openapi", openapi.Handler(docs, true))
-	mux.Handle("/", ui.Handler("", docs, &appConfig.OpenApi))
+	mux.Handle("/", ui.Handler("", docs, &appConfig.OpenAPI))
 
 	// start HTTP server
 	srv := httpsrv.New(&mux, nil)

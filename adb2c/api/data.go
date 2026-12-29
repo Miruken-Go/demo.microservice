@@ -2,7 +2,7 @@ package api
 
 type (
 	User struct {
-		Id          string
+		ID          string
 		FirstName   string
 		LastName    string
 		DisplayName string
@@ -15,12 +15,12 @@ type (
 	}
 
 	Subject struct {
-		Id     string
+		ID     string
 		Scopes []ScopedPrincipals
 	}
 
 	Principal struct {
-		Id          string
+		ID          string
 		Type        string
 		Name        string
 		Description string

@@ -136,19 +136,19 @@ func DeleteItem(
 
 func Container(
 	azClient *azcosmos.Client,
-	databaseId string,
-	containerId string,
+	databaseID string,
+	containerID string,
 ) *azcosmos.ContainerClient {
 	if azClient == nil {
 		panic("azClient cannot be nil")
 	}
-	database, err := azClient.NewDatabase(databaseId)
+	database, err := azClient.NewDatabase(databaseID)
 	if err != nil {
-		panic(fmt.Errorf("error creating %q db client: %w", databaseId, err))
+		panic(fmt.Errorf("error creating %q db client: %w", databaseID, err))
 	}
-	container, err := database.NewContainer(containerId)
+	container, err := database.NewContainer(containerID)
 	if err != nil {
-		panic(fmt.Errorf("error creating %q container client: %w", containerId, err))
+		panic(fmt.Errorf("error creating %q container client: %w", containerID, err))
 	}
 	return container
 }

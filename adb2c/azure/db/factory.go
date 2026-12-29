@@ -140,7 +140,7 @@ func newAzClient(
 	cfg *Config,
 	require bool,
 ) (*azcosmos.Client, error) {
-	if uri := cfg.ConnectionUri; uri == "" {
+	if uri := cfg.ConnectionURI; uri == "" {
 		if require {
 			return nil, errors.New("missing connection uri")
 		}
@@ -154,7 +154,7 @@ func newSqlxClient(
 	cfg *Config,
 	require bool,
 ) (*sqlx.DB, error) {
-	if uri := cfg.ConnectionUri; uri == "" {
+	if uri := cfg.ConnectionURI; uri == "" {
 		if require {
 			return nil, errors.New("missing connection uri")
 		}

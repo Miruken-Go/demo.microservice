@@ -56,20 +56,20 @@ func (h *Handler) Create(
 	}, create api.CreatePrincipal,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) (p api.PrincipalCreated, err error) {
-	id := model.NewId()
+	id := model.NewID()
 	principal := model.Principal{
-		Id:    id,
+		ID:    id,
 		Type:  create.Type,
 		Name:  create.Name,
 		Scope: create.Scope,
 	}
-	if included, ok := model.Union([]string(nil), create.IncludedIds...); ok {
-		principal.IncludedIds = included
+	if included, ok := model.Union([]string(nil), create.IncludedIDs...); ok {
+		principal.IncludedIDs = included
 	}
 	pk := azcosmos.NewPartitionKeyString(principal.Scope)
 	_, err = db.CreateItem(ctx, &principal, pk, h.principals, nil)
 	if err == nil {
-		p.PrincipalId = id
+		p.PrincipalID = id
 	}
 	return
 }
@@ -81,12 +81,12 @@ func (h *Handler) Include(
 	}, assign api.IncludePrincipals,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
-	pid := assign.PrincipalId
+	pid := assign.PrincipalID
 	pk := azcosmos.NewPartitionKeyString(assign.Scope)
 	_, found, err := db.ReplaceItem(ctx, func(principal *model.Principal) (bool, error) {
-		updated, changed := model.Union(principal.IncludedIds, assign.IncludedIds...)
+		updated, changed := model.Union(principal.IncludedIDs, assign.IncludedIDs...)
 		if changed {
-			principal.IncludedIds = updated
+			principal.IncludedIDs = updated
 		}
 		return changed, nil
 	}, pid, pk, h.principals, nil)
@@ -107,15 +107,15 @@ func (h *Handler) Exclude(
 	}, revoke api.ExcludePrincipals,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
-	pid := revoke.PrincipalId
+	pid := revoke.PrincipalID
 	pk := azcosmos.NewPartitionKeyString(revoke.Scope)
 	_, found, err := db.ReplaceItem(ctx, func(principal *model.Principal) (bool, error) {
-		updated, changed := model.Difference(principal.IncludedIds, revoke.ExcludedIds...)
+		updated, changed := model.Difference(principal.IncludedIDs, revoke.ExcludedIDs...)
 		if changed {
 			if len(updated) == 0 {
-				principal.IncludedIds = nil
+				principal.IncludedIDs = nil
 			} else {
-				principal.IncludedIds = updated
+				principal.IncludedIDs = updated
 			}
 		}
 		return changed, nil
@@ -137,7 +137,7 @@ func (h *Handler) Remove(
 	}, remove api.RemovePrincipal,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
-	pid := remove.PrincipalId
+	pid := remove.PrincipalID
 	pk := azcosmos.NewPartitionKeyString(remove.Scope)
 	_, found, err := db.DeleteItem(ctx, pid, pk, h.principals, nil)
 	switch {
@@ -154,7 +154,7 @@ func (h *Handler) Get(
 	_ *handles.It, get api.GetPrincipal,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) (api.Principal, miruken.HandleResult) {
-	pid := get.PrincipalId
+	pid := get.PrincipalID
 	pk := azcosmos.NewPartitionKeyString(get.Scope)
 	_, item, found, err := db.ReadItem[model.Principal](ctx, pid, pk, h.principals, nil)
 	switch {
@@ -163,7 +163,7 @@ func (h *Handler) Get(
 	case err != nil:
 		return api.Principal{}, miruken.NotHandled.WithError(err)
 	default:
-		return item.ToApi(), miruken.Handled
+		return item.ToAPI(), miruken.Handled
 	}
 }
 
@@ -209,7 +209,7 @@ func (h *Handler) Find(
 			if err := json.Unmarshal(item, &principal); err != nil {
 				return nil, err
 			}
-			principals = append(principals, principal.ToApi())
+			principals = append(principals, principal.ToAPI())
 		}
 	}
 
@@ -222,8 +222,8 @@ func (h *Handler) Expand(
 ) *promise.Promise[[]api.Principal] {
 	return promise.New(nil, func(
 		resolve func([]api.Principal), reject func(error), onCancel func(func())) {
-		queue := make(map[string][]string, len(expand.PrincipalIds))
-		for _, pid := range expand.PrincipalIds {
+		queue := make(map[string][]string, len(expand.PrincipalIDs))
+		for _, pid := range expand.PrincipalIDs {
 			if _, ok := queue[pid]; !ok {
 				queue[pid] = []string{pid}
 			}
@@ -234,7 +234,7 @@ func (h *Handler) Expand(
 		}
 
 		ids := make([]string, 0, len(queue))
-		principals := make(map[string]api.Principal, len(expand.PrincipalIds))
+		principals := make(map[string]api.Principal, len(expand.PrincipalIDs))
 		pk := azcosmos.NewPartitionKeyString(expand.Scope)
 
 		for len(queue) > 0 {
@@ -268,17 +268,17 @@ func (h *Handler) Expand(
 						reject(err)
 						return
 					}
-					path := queue[principal.Id]
-					for _, childId := range principal.IncludedIds {
-						for _, ancestorId := range path {
-							if childId == ancestorId {
-								reject(fmt.Errorf("circular reference detected: %s", childId))
+					path := queue[principal.ID]
+					for _, childID := range principal.IncludedIDs {
+						for _, ancestorID := range path {
+							if childID == ancestorID {
+								reject(fmt.Errorf("circular reference detected: %s", childID))
 								return
 							}
 						}
-						next[childId] = append(path, childId)
+						next[childID] = append(path, childID)
 					}
-					principals[principal.Id] = principal.ToApi()
+					principals[principal.ID] = principal.ToAPI()
 				}
 			}
 
@@ -293,7 +293,7 @@ func (h *Handler) Expand(
 							matches := 0
 							pt := parent.Type
 							for _, child := range parent.Includes {
-								if child, ok = principals[child.Id]; ok {
+								if child, ok = principals[child.ID]; ok {
 									if child.Type != pt {
 										break
 									}
@@ -331,7 +331,7 @@ func (h *Handler) Implied(
 			ctx = context0.Background()
 		}
 
-		queue := implied.PrincipalIds
+		queue := implied.PrincipalIDs
 		ids := make([]string, 0, len(queue))
 		principals := make(map[string]struct{}, len(queue))
 		pk := azcosmos.NewPartitionKeyString(implied.Scope)
@@ -368,7 +368,7 @@ func (h *Handler) Implied(
 						reject(err)
 						return
 					}
-					queue = append(queue, principal.Id)
+					queue = append(queue, principal.ID)
 				}
 			}
 			ids = ids[:0]
@@ -397,25 +397,25 @@ func (h *Handler) setValidationRules(
 	_ = h.Validates2.WithRules(
 		play.Rules{
 			play.Type[api.IncludePrincipals](play.Constraints{
-				"PrincipalId": "required",
+				"PrincipalID": "required",
 				"Scope":       "required",
-				"IncludedIds": "gt=0,dive,required",
+				"IncludedIDs": "gt=0,dive,required",
 			}),
 		}, nil, translator)
 
 	_ = h.Validates3.WithRules(
 		play.Rules{
 			play.Type[api.ExcludePrincipals](play.Constraints{
-				"PrincipalId": "required",
+				"PrincipalID": "required",
 				"Scope":       "required",
-				"ExcludedIds": "gt=0,dive,required",
+				"ExcludedIDs": "gt=0,dive,required",
 			}),
 		}, nil, translator)
 
 	_ = h.Validates4.WithRules(
 		play.Rules{
 			play.Type[api.RemovePrincipal](play.Constraints{
-				"PrincipalId": "required",
+				"PrincipalID": "required",
 				"Scope":       "required",
 			}),
 		}, nil, translator)
@@ -423,7 +423,7 @@ func (h *Handler) setValidationRules(
 	_ = h.Validates5.WithRules(
 		play.Rules{
 			play.Type[api.GetPrincipal](play.Constraints{
-				"PrincipalId": "required",
+				"PrincipalID": "required",
 				"Scope":       "required",
 			}),
 		}, nil, translator)
@@ -440,7 +440,7 @@ func (h *Handler) setValidationRules(
 		play.Rules{
 			play.Type[api.ExpandPrincipals](play.Constraints{
 				"Scope":        "required",
-				"PrincipalIds": "gt=0,dive,required",
+				"PrincipalIDs": "gt=0,dive,required",
 			}),
 		}, nil, translator)
 
@@ -448,7 +448,7 @@ func (h *Handler) setValidationRules(
 		play.Rules{
 			play.Type[api.ImpliedPrincipals](play.Constraints{
 				"Scope":        "required",
-				"PrincipalIds": "gt=0,dive,required",
+				"PrincipalIDs": "gt=0,dive,required",
 			}),
 		}, nil, translator)
 }

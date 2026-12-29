@@ -71,16 +71,16 @@ func (f *Factory) ClientSecret(
 	}
 
 	// Require aud (client id) claim
-	var clientId string
+	var clientID string
 	if aud, ok := claims["aud"]; !ok {
 		return nil, nil
 	} else {
-		clientId = aud.(string)
+		clientID = aud.(string)
 	}
 
 	// Use existing client secret credential
 	if cache := f.clients.Load(); cache != nil {
-		if cred, ok := (*cache)[clientId]; ok {
+		if cred, ok := (*cache)[clientID]; ok {
 			if csc, ok := cred.(*Client[*azidentity.ClientSecretCredential]); ok {
 				return csc, nil
 			}
@@ -89,17 +89,17 @@ func (f *Factory) ClientSecret(
 	}
 
 	// Lookup secret for client id
-	secret := f.secret(clientId)
+	secret := f.secret(clientID)
 	if secret == "" {
 		return nil, nil
 	}
 
 	// Require tenant id claim
-	var tenantId string
+	var tenantID string
 	if tid, ok := claims["tid"]; !ok {
 		return nil, nil
 	} else {
-		tenantId = tid.(string)
+		tenantID = tid.(string)
 	}
 
 	f.lock.Lock()
@@ -107,7 +107,7 @@ func (f *Factory) ClientSecret(
 
 	cache := f.clients.Load()
 	if cache != nil {
-		if cred, ok := (*cache)[clientId]; ok {
+		if cred, ok := (*cache)[clientID]; ok {
 			if csc, ok := cred.(*Client[*azidentity.ClientSecretCredential]); ok {
 				return csc, nil
 			}
@@ -120,7 +120,7 @@ func (f *Factory) ClientSecret(
 	}
 
 	// Create client secret credential
-	cred, err := azidentity.NewClientSecretCredential(tenantId, clientId, secret, nil)
+	cred, err := azidentity.NewClientSecretCredential(tenantID, clientID, secret, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -142,14 +142,14 @@ func (f *Factory) ClientSecret(
 		cred,
 	}
 
-	(*cache)[clientId] = client
+	(*cache)[clientID] = client
 	f.clients.Store(cache)
 	return client, nil
 }
 
-func (f *Factory) secret(clientId string) string {
+func (f *Factory) secret(clientID string) string {
 	for _, client := range f.cfg.ClientSecret {
-		if client.Id == clientId {
+		if client.ID == clientID {
 			return client.Secret
 		}
 	}

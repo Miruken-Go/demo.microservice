@@ -5,31 +5,31 @@ type (
 
 	// CreateSubject creates a new Subject.
 	CreateSubject struct {
-		SubjectId string
+		SubjectID string
 	}
 	SubjectCreated struct {
-		SubjectId string
+		SubjectID string
 	}
 
 	// Principals
 
 	// AssignPrincipals assigns principals to a Subject.
 	AssignPrincipals struct {
-		SubjectId    string
+		SubjectID    string
 		Scope        string
-		PrincipalIds []string
+		PrincipalIDs []string
 	}
 
 	// RevokePrincipals removes principals from a Subject.
 	RevokePrincipals struct {
-		SubjectId    string
+		SubjectID    string
 		Scope        string
-		PrincipalIds []string
+		PrincipalIDs []string
 	}
 
 	// RemoveSubject removes a Subject.
 	RemoveSubject struct {
-		SubjectId string
+		SubjectID string
 	}
 
 	// CreatePrincipal creates a new Principal.
@@ -37,30 +37,30 @@ type (
 		Type        string
 		Name        string
 		Scope       string
-		IncludedIds []string
+		IncludedIDs []string
 	}
 	PrincipalCreated struct {
-		PrincipalId string
+		PrincipalID string
 	}
 
 	// IncludePrincipals add principals to a Principal hierarchy.
 	// Principal hierarchies simplify the management of principals.
 	IncludePrincipals struct {
-		PrincipalId string
+		PrincipalID string
 		Scope       string
-		IncludedIds []string
+		IncludedIDs []string
 	}
 
 	// ExcludePrincipals removes principals from a Principal hierarchy.
 	ExcludePrincipals struct {
-		PrincipalId string
+		PrincipalID string
 		Scope       string
-		ExcludedIds []string
+		ExcludedIDs []string
 	}
 
 	// RemovePrincipal removes a Principal.
 	RemovePrincipal struct {
-		PrincipalId string
+		PrincipalID string
 		Scope       string
 	}
 )

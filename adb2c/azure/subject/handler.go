@@ -59,17 +59,17 @@ func (h *Handler) Create(
 	}, create api.CreateSubject,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) (s api.SubjectCreated, err error) {
-	id := create.SubjectId
+	id := create.SubjectID
 	if id == "" {
-		id = model.NewId()
+		id = model.NewID()
 	}
 	subject := model.Subject{
-		Id:        id,
+		ID:        id,
 		CreatedAt: time.Now().UTC(),
 	}
 	pk := azcosmos.NewPartitionKeyString(id)
 	if _, err = db2.CreateItem(ctx, &subject, pk, h.subjects, nil); err == nil {
-		s.SubjectId = id
+		s.SubjectID = id
 	}
 	return
 }
@@ -81,7 +81,7 @@ func (h *Handler) Assign(
 	}, assign api.AssignPrincipals,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
-	sid := assign.SubjectId
+	sid := assign.SubjectID
 	pk := azcosmos.NewPartitionKeyString(sid)
 	_, found, err := db2.ReplaceItem(ctx, func(subject *model.Subject) (bool, error) {
 		var scope *model.Scope
@@ -94,8 +94,8 @@ func (h *Handler) Assign(
 		}
 		var changed bool
 		scope = &subject.Scopes[idx]
-		if newPrincipalIds, ok := model.Union(scope.PrincipalIds, assign.PrincipalIds...); ok {
-			scope.PrincipalIds = newPrincipalIds
+		if newPrincipalIDs, ok := model.Union(scope.PrincipalIDs, assign.PrincipalIDs...); ok {
+			scope.PrincipalIDs = newPrincipalIDs
 			changed = true
 		}
 		return changed, nil
@@ -118,7 +118,7 @@ func (h *Handler) Revoke(
 	}, revoke api.RevokePrincipals,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
-	sid := revoke.SubjectId
+	sid := revoke.SubjectID
 	pk := azcosmos.NewPartitionKeyString(sid)
 	_, found, err := db2.ReplaceItem(ctx, func(subject *model.Subject) (bool, error) {
 		var changed bool
@@ -126,14 +126,14 @@ func (h *Handler) Revoke(
 			return scope.Name == revoke.Scope
 		})
 		if idx >= 0 {
-			if newPrincipalIds, ok := model.Difference(
-				subject.Scopes[idx].PrincipalIds,
-				revoke.PrincipalIds...,
+			if newPrincipalIDs, ok := model.Difference(
+				subject.Scopes[idx].PrincipalIDs,
+				revoke.PrincipalIDs...,
 			); ok {
-				if len(newPrincipalIds) == 0 {
+				if len(newPrincipalIDs) == 0 {
 					subject.Scopes = slices.Delete(subject.Scopes, idx, idx+1)
 				} else {
-					subject.Scopes[idx].PrincipalIds = newPrincipalIds
+					subject.Scopes[idx].PrincipalIDs = newPrincipalIDs
 				}
 				changed = true
 			}
@@ -158,7 +158,7 @@ func (h *Handler) Remove(
 	}, remove api.RemoveSubject,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
-	sid := remove.SubjectId
+	sid := remove.SubjectID
 	pk := azcosmos.NewPartitionKeyString(sid)
 	_, found, err := db2.DeleteItem(ctx, sid, pk, h.subjects, nil)
 	switch {
@@ -178,7 +178,7 @@ func (h *Handler) Get(
 	}, get api.GetSubject,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) (api.Subject, miruken.HandleResult) {
-	sid := get.SubjectId
+	sid := get.SubjectID
 	pk := azcosmos.NewPartitionKeyString(sid)
 	_, item, found, err := db2.ReadItem[model.Subject](ctx, sid, pk, h.subjects, nil)
 	switch {
@@ -187,7 +187,7 @@ func (h *Handler) Get(
 	case err != nil:
 		return api.Subject{}, miruken.NotHandled.WithError(err)
 	default:
-		return item.ToApi(), miruken.Handled
+		return item.ToAPI(), miruken.Handled
 	}
 }
 
@@ -207,11 +207,11 @@ func (h *Handler) Find(
 		sql.WriteString("")
 
 		if filter := find.Filter; filter != nil {
-			if principalIds := filter.PrincipalIds; len(principalIds) > 0 {
+			if principalIDs := filter.PrincipalIDs; len(principalIDs) > 0 {
 				if !filter.Exact {
 					sp, spp, err := api2.Send[[]string](hc, api.ImpliedPrincipals{
 						Scope:        filter.Scope,
-						PrincipalIds: principalIds,
+						PrincipalIDs: principalIDs,
 					})
 					if spp != nil {
 						sp, err = spp.Await()
@@ -220,9 +220,9 @@ func (h *Handler) Find(
 						reject(err)
 						return
 					}
-					principalIds = sp
+					principalIDs = sp
 				}
-				params = []any{filter.Scope, principalIds}
+				params = []any{filter.Scope, principalIDs}
 				sql.WriteString(" JOIN p IN s.scopes WHERE p.name = :1")
 				sql.WriteString(" AND ARRAY_LENGTH(SetIntersect(p.principalIds, :2)) != 0")
 			}
@@ -252,7 +252,7 @@ func (h *Handler) Find(
 				reject(err)
 				return
 			}
-			results = append(results, row.ToApi())
+			results = append(results, row.ToAPI())
 		}
 
 		resolve(results)
@@ -265,39 +265,39 @@ func (h *Handler) setValidationRules(
 	_ = h.Validates1.WithRules(
 		play.Rules{
 			play.Type[api.CreateSubject](play.Constraints{
-				"SubjectId": "required",
+				"SubjectID": "required",
 			}),
 		}, nil, translator)
 
 	_ = h.Validates2.WithRules(
 		play.Rules{
 			play.Type[api.AssignPrincipals](play.Constraints{
-				"SubjectId":    "required",
+				"SubjectID":    "required",
 				"Scope":        "required",
-				"PrincipalIds": "gt=0,dive,required",
+				"PrincipalIDs": "gt=0,dive,required",
 			}),
 		}, nil, translator)
 
 	_ = h.Validates3.WithRules(
 		play.Rules{
 			play.Type[api.RevokePrincipals](play.Constraints{
-				"SubjectId":    "required",
+				"SubjectID":    "required",
 				"Scope":        "required",
-				"PrincipalIds": "gt=0,dive,required",
+				"PrincipalIDs": "gt=0,dive,required",
 			}),
 		}, nil, translator)
 
 	_ = h.Validates4.WithRules(
 		play.Rules{
 			play.Type[api.RemoveSubject](play.Constraints{
-				"SubjectId": "required",
+				"SubjectID": "required",
 			}),
 		}, nil, translator)
 
 	_ = h.Validates5.WithRules(
 		play.Rules{
 			play.Type[api.GetSubject](play.Constraints{
-				"SubjectId": "required",
+				"SubjectID": "required",
 			}),
 		}, nil, translator)
 
@@ -305,11 +305,11 @@ func (h *Handler) setValidationRules(
 		play.Rules{
 			play.Type[struct {
 				Scope        string
-				PrincipalIds []string
+				PrincipalIDs []string
 				Exact        bool
 			}](play.Constraints{
 				"Scope":        "required",
-				"PrincipalIds": "gt=0,dive,required",
+				"PrincipalIDs": "gt=0,dive,required",
 			}),
 		}, nil, translator)
 }

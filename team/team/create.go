@@ -40,7 +40,7 @@ func (i *CreateIntegrity) Constructor(
 				"Person": "required",
 			}),
 			play.Type[data.Person](play.Constraints{
-				"Id":        "eq=0",
+				"ID":        "eq=0",
 				"FirstName": "required",
 				"LastName":  "required",
 				"BirthDate": "notfuture",
@@ -80,7 +80,7 @@ func (h *Handler) Create(
 	}
 	create.Manager.Person = &mp
 	return promise.Resolve(data.Team{
-		Id:      atomic.AddInt32(&h.nextId, 1),
+		ID:      atomic.AddInt32(&h.nextID, 1),
 		Name:    create.Name,
 		Coach:   &create.Coach,
 		Manager: &create.Manager,

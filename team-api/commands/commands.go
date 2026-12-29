@@ -14,7 +14,7 @@ type (
 	}
 
 	UpdatePerson struct {
-		Id        int32
+		ID        int32
 		FirstName string
 		LastName  string
 		BirthDate time.Time
@@ -33,7 +33,7 @@ type (
 	}
 
 	UpdateTeam struct {
-		Id      int32
+		ID      int32
 		Name    string
 		Color   data.Color
 		Coach   *data.Coach

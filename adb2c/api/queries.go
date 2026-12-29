@@ -12,7 +12,7 @@ type (
 
 	// GetSubject retrieves a Subject by id.
 	GetSubject struct {
-		SubjectId string
+		SubjectID string
 	}
 
 	// FindSubjects returns all subjects matching an optional filter.
@@ -22,7 +22,7 @@ type (
 	FindSubjects struct {
 		Filter *struct {
 			Scope        string
-			PrincipalIds []string
+			PrincipalIDs []string
 			Exact        bool
 		}
 	}
@@ -31,7 +31,7 @@ type (
 
 	// GetPrincipal retrieves a Principal by id and scope.
 	GetPrincipal struct {
-		PrincipalId string
+		PrincipalID string
 		Scope       string
 	}
 
@@ -50,7 +50,7 @@ type (
 	//      otherwise Role.A, Role.B, Role.C
 	ExpandPrincipals struct {
 		Scope        string
-		PrincipalIds []string
+		PrincipalIDs []string
 		Squash       bool
 	}
 
@@ -58,6 +58,6 @@ type (
 	// or indirectly include the provided Principal ids.
 	ImpliedPrincipals struct {
 		Scope        string
-		PrincipalIds []string
+		PrincipalIDs []string
 	}
 )

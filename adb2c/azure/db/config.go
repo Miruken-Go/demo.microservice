@@ -10,7 +10,7 @@ import (
 type (
 	Config struct {
 		Name          string
-		ConnectionUri string
+		ConnectionURI string
 		Timeout       time.Duration
 		Containers    []ContainerConfig
 		Throughput    *ThroughputConfig

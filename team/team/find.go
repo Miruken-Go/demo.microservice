@@ -10,7 +10,7 @@ import (
 
 type (
 	Handler struct {
-		nextId int32
+		nextID int32
 	}
 )
 
@@ -18,6 +18,6 @@ func (h *Handler) Find(
 	_ *handles.It, find queries.FindTeams,
 ) ([]data.Team, error) {
 	return []data.Team{
-		{Id: 1, Name: "Breakaway", Color: data.ColorOrange},
+		{ID: 1, Name: "Breakaway", Color: data.ColorOrange},
 	}, nil
 }

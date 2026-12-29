@@ -54,7 +54,7 @@ func ClientAlias[T ~*azcosmos.Client](path string) func(*Installer) {
 	}
 }
 
-func SqlClient[T ~*sqlx.DB](cfg *Config) func(*Installer) {
+func SQLClient[T ~*sqlx.DB](cfg *Config) func(*Installer) {
 	return func(installer *Installer) {
 		if installer.clients == nil {
 			installer.clients = make(map[reflect.Type]*Config, 1)
@@ -63,7 +63,7 @@ func SqlClient[T ~*sqlx.DB](cfg *Config) func(*Installer) {
 	}
 }
 
-func SqlClientAlias[T ~*sqlx.DB](path string) func(*Installer) {
+func SQLClientAlias[T ~*sqlx.DB](path string) func(*Installer) {
 	if path == "" {
 		panic("path is required")
 	}

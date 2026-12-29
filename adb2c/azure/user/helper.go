@@ -5,9 +5,9 @@ import (
 	"github.com/miruken-go/demo.microservice/adb2c/api"
 )
 
-func ToApi(from models.Userable, to *api.User) {
+func ToAPI(from models.Userable, to *api.User) {
 	if id := from.GetId(); id != nil {
-		to.Id = *id
+		to.ID = *id
 	}
 	if firstName := from.GetGivenName(); firstName != nil {
 		to.FirstName = *firstName
