@@ -7,6 +7,7 @@ import (
 	"reflect"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/data/azcosmos"
+	// registers the "gocosmos" database/sql driver
 	_ "github.com/btnguyen2k/gocosmos"
 	"github.com/go-logr/logr"
 	"github.com/jmoiron/sqlx"
@@ -54,11 +55,11 @@ func (f *Factory) NewAzClient(
 	hc miruken.HandleContext,
 ) (*azcosmos.Client, error) {
 	typ := p.Key().(reflect.Type)
-	if cfg, err := f.config(typ, clientType, hc); err != nil {
+	cfg, err := f.config(typ, clientType, hc)
+	if err != nil {
 		return nil, err
-	} else {
-		return newAzClient(cfg, false)
 	}
+	return newAzClient(cfg, false)
 }
 
 func (f *Factory) NewSqlxClient(
@@ -68,11 +69,11 @@ func (f *Factory) NewSqlxClient(
 	hc miruken.HandleContext,
 ) (*sqlx.DB, error) {
 	typ := p.Key().(reflect.Type)
-	if cfg, err := f.config(typ, sqlxDbType, hc); err != nil {
+	cfg, err := f.config(typ, sqlxDbType, hc)
+	if err != nil {
 		return nil, err
-	} else {
-		return newSqlxClient(cfg, false)
 	}
+	return newSqlxClient(cfg, false)
 }
 
 func (f *Factory) Startup(
@@ -91,7 +92,7 @@ func (f *Factory) Startup(
 }
 
 func (f *Factory) Shutdown(
-	ctx context.Context,
+	_ context.Context,
 ) *promise.Promise[struct{}] {
 	return promise.Empty()
 }
@@ -140,28 +141,28 @@ func newAzClient(
 	cfg *Config,
 	require bool,
 ) (*azcosmos.Client, error) {
-	if uri := cfg.ConnectionURI; uri == "" {
+	uri := cfg.ConnectionURI
+	if uri == "" {
 		if require {
 			return nil, errors.New("missing connection uri")
 		}
 		return nil, nil
-	} else {
-		return azcosmos.NewClientFromConnectionString(uri, nil)
 	}
+	return azcosmos.NewClientFromConnectionString(uri, nil)
 }
 
 func newSqlxClient(
 	cfg *Config,
 	require bool,
 ) (*sqlx.DB, error) {
-	if uri := cfg.ConnectionURI; uri == "" {
+	uri := cfg.ConnectionURI
+	if uri == "" {
 		if require {
 			return nil, errors.New("missing connection uri")
 		}
 		return nil, nil
-	} else {
-		return sqlx.Open("gocosmos", uri)
 	}
+	return sqlx.Open("gocosmos", uri)
 }
 
 var (

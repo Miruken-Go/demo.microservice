@@ -199,8 +199,8 @@ func (h *Handler) Find(
 	_ *struct{ args.Optional }, ctx context0.Context,
 	hc miruken.HandleContext,
 ) *promise.Promise[[]api.Subject] {
-	return promise.New(nil, func(
-		resolve func([]api.Subject), reject func(error), onCancel func(func())) {
+	return promise.New(ctx, func(
+		resolve func([]api.Subject), reject func(error), _ func(func())) {
 		var params []any
 		var sql strings.Builder
 		sql.WriteString("SELECT CROSS PARTITION s.id, s.scopes FROM s")

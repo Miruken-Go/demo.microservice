@@ -14,6 +14,7 @@ import (
 	"github.com/miruken-go/miruken/v2/promise"
 )
 
+//nolint:contextcheck // ctx is optional for callers that have none
 func ReadItem[T any](
 	ctx context0.Context,
 	id string,
@@ -41,6 +42,7 @@ func ReadItem[T any](
 	return res, item, true, err
 }
 
+//nolint:contextcheck // ctx is optional for callers that have none
 func CreateItem[T any](
 	ctx context0.Context,
 	item *T,
@@ -61,6 +63,7 @@ func CreateItem[T any](
 	return container.CreateItem(ctx, pk, bytes, opts)
 }
 
+//nolint:contextcheck // ctx is optional for callers that have none
 func ReplaceItem[T any](
 	ctx context0.Context,
 	op func(*T) (bool, error),
@@ -89,8 +92,8 @@ func ReplaceItem[T any](
 	if err != nil {
 		return res, true, err
 	}
-	if changed, err := op(&item); err != nil {
-		return res, true, err
+	if changed, opErr := op(&item); opErr != nil {
+		return res, true, opErr
 	} else if !changed {
 		return res, true, nil
 	}
@@ -111,6 +114,7 @@ func ReplaceItem[T any](
 	return res, true, err
 }
 
+//nolint:contextcheck // ctx is optional for callers that have none
 func DeleteItem(
 	ctx context0.Context,
 	id string,
@@ -166,8 +170,8 @@ func ProvisionDatabase(
 		panic("cfg cannot be nil")
 	}
 
-	return promise.New(nil, func(
-		resolve func(struct{}), reject func(error), onCancel func(func())) {
+	return promise.New(ctx, func(
+		resolve func(struct{}), reject func(error), _ func(func())) {
 		var options *azcosmos.CreateDatabaseOptions
 		th := cfg.ThroughputChoice()
 		if th != nil {
@@ -180,16 +184,17 @@ func ProvisionDatabase(
 		_, err := azClient.CreateDatabase(ctx, azcosmos.DatabaseProperties{
 			ID: cfg.Name,
 		}, options)
-		if errors.As(err, &resError) {
+		switch {
+		case errors.As(err, &resError):
 			if resError.StatusCode != http.StatusConflict {
 				reject(err)
 				return
 			}
 			logger.Info("database exists", "database", cfg.Name)
-		} else if err != nil {
+		case err != nil:
 			reject(err)
 			return
-		} else {
+		default:
 			logger.Info("database created", "database", cfg.Name)
 		}
 		dbClient, err := azClient.NewDatabase(cfg.Name)
@@ -200,14 +205,7 @@ func ProvisionDatabase(
 
 		// Update database
 		if th != nil {
-			res, err := dbClient.ReadThroughput(ctx, nil)
-			if err == nil {
-				tp := res.ThroughputProperties
-				if !reflect.DeepEqual(th, tp) {
-					_, err = dbClient.ReplaceThroughput(ctx, *th, nil)
-				}
-			}
-			if err != nil {
+			if err := updateThroughput(ctx, dbClient, th); err != nil {
 				reject(err)
 				return
 			}
@@ -230,6 +228,22 @@ func ProvisionDatabase(
 	})
 }
 
+// updateThroughput replaces the database throughput if it differs from th.
+func updateThroughput(
+	ctx context0.Context,
+	database *azcosmos.DatabaseClient,
+	th *azcosmos.ThroughputProperties,
+) error {
+	res, err := database.ReadThroughput(ctx, nil)
+	if err != nil {
+		return err
+	}
+	if !reflect.DeepEqual(th, res.ThroughputProperties) {
+		_, err = database.ReplaceThroughput(ctx, *th, nil)
+	}
+	return err
+}
+
 func ProvisionContainer(
 	ctx context0.Context,
 	database *azcosmos.DatabaseClient,
@@ -243,8 +257,8 @@ func ProvisionContainer(
 		panic("cfg cannot be nil")
 	}
 
-	return promise.New(nil, func(
-		resolve func(struct{}), reject func(error), onCancel func(func())) {
+	return promise.New(ctx, func(
+		resolve func(struct{}), reject func(error), _ func(func())) {
 		var options *azcosmos.CreateContainerOptions
 		th := cfg.ThroughputChoice()
 		if th != nil {
@@ -262,17 +276,18 @@ func ProvisionContainer(
 			IndexingPolicy:         cfg.Indexes,
 			UniqueKeyPolicy:        uk,
 		}, options)
-		if errors.As(err, &resError) {
+		switch {
+		case errors.As(err, &resError):
 			if resError.StatusCode != http.StatusConflict {
 				reject(err)
 				return
 			}
 			logger.Info("container exists",
 				"database", database.ID(), "container", cfg.Name)
-		} else if err != nil {
+		case err != nil:
 			reject(err)
 			return
-		} else {
+		default:
 			logger.Info("container created",
 				"database", database.ID(), "container", cfg.Name)
 			resolve(struct{}{})
@@ -284,44 +299,56 @@ func ProvisionContainer(
 			resolve(struct{}{})
 			return
 		}
-		container, err := database.NewContainer(cfg.Name)
-		if err != nil {
+		if err := updateContainer(ctx, database, cfg, th, logger); err != nil {
 			reject(err)
 			return
-		}
-		res, err := container.Read(ctx, nil)
-		if err != nil {
-			reject(err)
-			return
-		}
-		if uk != nil {
-			cp := res.ContainerProperties
-			if !reflect.DeepEqual(uk, cp.UniqueKeyPolicy) {
-				cp.UniqueKeyPolicy = uk
-				_, err = container.Replace(ctx, *cp, nil)
-				if err != nil {
-					reject(err)
-					return
-				}
-				logger.Info("container indexes updated",
-					"database", database.ID(), "container", cfg.Name)
-			}
-		}
-		if th != nil {
-			res, err := container.ReadThroughput(ctx, nil)
-			if err == nil {
-				tp := res.ThroughputProperties
-				if !reflect.DeepEqual(th, tp) {
-					_, err = container.ReplaceThroughput(ctx, *th, nil)
-				}
-			}
-			if err != nil {
-				reject(err)
-				return
-			}
-			logger.Info("container throughput updated",
-				"database", database.ID(), "container", cfg.Name)
 		}
 		resolve(struct{}{})
 	})
+}
+
+// updateContainer brings an existing container up to date with cfg.
+func updateContainer(
+	ctx context0.Context,
+	database *azcosmos.DatabaseClient,
+	cfg *ContainerConfig,
+	th *azcosmos.ThroughputProperties,
+	logger logr.Logger,
+) error {
+	uk := cfg.UniqueKeys
+	container, err := database.NewContainer(cfg.Name)
+	if err != nil {
+		return err
+	}
+	res, err := container.Read(ctx, nil)
+	if err != nil {
+		return err
+	}
+	if uk != nil {
+		cp := res.ContainerProperties
+		if !reflect.DeepEqual(uk, cp.UniqueKeyPolicy) {
+			cp.UniqueKeyPolicy = uk
+			_, err = container.Replace(ctx, *cp, nil)
+			if err != nil {
+				return err
+			}
+			logger.Info("container indexes updated",
+				"database", database.ID(), "container", cfg.Name)
+		}
+	}
+	if th != nil {
+		res, err := container.ReadThroughput(ctx, nil)
+		if err == nil {
+			tp := res.ThroughputProperties
+			if !reflect.DeepEqual(th, tp) {
+				_, err = container.ReplaceThroughput(ctx, *th, nil)
+			}
+		}
+		if err != nil {
+			return err
+		}
+		logger.Info("container throughput updated",
+			"database", database.ID(), "container", cfg.Name)
+	}
+	return nil
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/miruken-go/miruken/v2/setup"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/go-logr/logr"
 	"github.com/go-logr/zerologr"
 	"github.com/knadh/koanf/providers/env/v2"
 	"github.com/knadh/koanf/v2"
@@ -116,8 +117,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	defer ctx.End(nil)
-
 	// polymorphic api endpoints
 	poly := httpsrv.API(ctx,
 		auth.WithFlowAlias("Login.OAuth").Bearer(),
@@ -136,8 +135,16 @@ func main() {
 	mux.Handle("/", ui.Handler("", docs, &appConfig.OpenAPI))
 
 	// start HTTP server
-	srv := httpsrv.New(&mux, nil)
+	err = serve(httpsrv.New(&mux, nil), logger)
+	ctx.End(nil)
+	if err != nil {
+		logger.Error(err, "Unable to start HTTP server")
+		os.Exit(1)
+	}
+}
 
+// serve runs srv until it fails or the process is told to stop.
+func serve(srv *http.Server, logger logr.Logger) error {
 	// handle SIGINT (CTRL+C) gracefully.
 	notify, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -148,13 +155,12 @@ func main() {
 	}()
 
 	select {
-	case err = <-srvErr:
+	case err := <-srvErr:
 		if !errors.Is(err, http.ErrServerClosed) {
-			logger.Error(err, "Unable to start HTTP server")
-			os.Exit(1)
+			return err
 		}
 		logger.Info("Stopped serving new HTTP connections")
-		return
+		return nil
 	case <-notify.Done():
 		stop()
 	}
@@ -167,4 +173,5 @@ func main() {
 		_ = srv.Close()
 	}
 	logger.Info("Graceful shutdown complete")
+	return nil
 }

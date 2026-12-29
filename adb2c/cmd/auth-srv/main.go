@@ -11,6 +11,7 @@ import (
 
 	"github.com/Azure/azure-sdk-for-go/sdk/data/azcosmos"
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/go-logr/logr"
 	"github.com/go-logr/zerologr"
 	"github.com/knadh/koanf/parsers/yaml"
 	"github.com/knadh/koanf/providers/env/v2"
@@ -65,7 +66,7 @@ func main() {
 	}
 
 	var appConfig Config
-	if err := k.Unmarshal("", &appConfig); err != nil {
+	if err = k.Unmarshal("", &appConfig); err != nil {
 		logger.Error(err, "error unmarshalling configuration")
 		os.Exit(1)
 	}
@@ -125,8 +126,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	defer ctx.End(nil)
-
 	// Polymorphic api endpoints
 	poly := httpsrv.API(ctx,
 		auth.WithFlowAlias("Login.OAuth").Bearer().Required(),
@@ -145,8 +144,16 @@ func main() {
 	mux.Handle("/", ui.Handler("", docs, &appConfig.OpenAPI))
 
 	// start HTTP server
-	srv := httpsrv.New(&mux, nil)
+	err = serve(httpsrv.New(&mux, nil), logger)
+	ctx.End(nil)
+	if err != nil {
+		logger.Error(err, "Unable to start HTTP server")
+		os.Exit(1)
+	}
+}
 
+// serve runs srv until it fails or the process is told to stop.
+func serve(srv *http.Server, logger logr.Logger) error {
 	// handle SIGINT (CTRL+C) gracefully.
 	notify, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -157,13 +164,12 @@ func main() {
 	}()
 
 	select {
-	case err = <-srvErr:
+	case err := <-srvErr:
 		if !errors.Is(err, http.ErrServerClosed) {
-			logger.Error(err, "Unable to start HTTP server")
-			os.Exit(1)
+			return err
 		}
 		logger.Info("Stopped serving new HTTP connections")
-		return
+		return nil
 	case <-notify.Done():
 		stop()
 	}
@@ -176,4 +182,5 @@ func main() {
 		_ = srv.Close()
 	}
 	logger.Info("Graceful shutdown complete")
+	return nil
 }

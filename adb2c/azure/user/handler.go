@@ -23,7 +23,7 @@ func (h *Handler) List(
 		authorizes.Required
 	}, list api.ListUsers,
 	client *graph.Client[*azidentity.ClientSecretCredential],
-	_ *struct{ args.Optional }, ctx context.Context,
+	_ *struct{ args.Optional }, ctx context.Context, //nolint:revive // a miruken handler takes the message before its dependencies
 ) ([]api.User, error) {
 	query := graphusers.UsersRequestBuilderGetQueryParameters{
 		Select: userFields,

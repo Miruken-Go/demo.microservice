@@ -4,7 +4,13 @@
 # Add MIRUKEN=local to build against ../miruken instead of the published
 # version.  It uses the go.work that sits beside the two repositories.
 
+GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
+
 MODULES := adb2c team-api team team-srv
+
+# Lint only what changed since this ref.
+BASE ?= origin/main
+LINT_FLAGS ?= --max-issues-per-linter=0 --max-same-issues=0
 
 # Each image is a target of the Dockerfile.
 IMAGES := team-srv adb2c-auth-srv adb2c-api-connector-srv
@@ -20,7 +26,7 @@ endif
 VERSION ?= v$(shell dotnet tool restore >/dev/null && dotnet gitversion --show-variable MajorMinorPatch)
 
 .DEFAULT_GOAL := ci
-.PHONY: ci build vet test images push-images version release release-dry-run update update-miruken major
+.PHONY: ci build vet test lint lint-new images push-images version release release-dry-run update update-miruken major
 
 ci: build vet test
 
@@ -33,6 +39,17 @@ vet:
 test:
 	@cd scripts && GOWORK=off go test -count=1 major.go major_test.go
 	@set -e; for m in $(MODULES); do echo "==> test $$m"; (cd $$m && go test -race -count=1 ./...); done
+
+# Every issue in every module.  golangci-lint otherwise hides repeats and
+# stops at 50 per linter.  It fails while any issue remains.
+lint:
+	@failed=; for m in $(MODULES); do echo "==> lint $$m"; \
+		(cd $$m && $(GOLANGCI_LINT) run $(LINT_FLAGS) ./...) || failed="$$failed $$m"; \
+	done; if [ -n "$$failed" ]; then echo "lint issues in:$$failed"; exit 1; fi
+
+# Only the issues added since BASE, such as a branch's own.
+lint-new:
+	@$(MAKE) --no-print-directory lint LINT_FLAGS="--new-from-merge-base=$(BASE)"
 
 images:
 	@set -e; v="$(VERSION)"; for name in $(IMAGES); do \

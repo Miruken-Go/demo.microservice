@@ -15,7 +15,7 @@ type (
 )
 
 func (h *Handler) Find(
-	_ *handles.It, find queries.FindTeams,
+	_ *handles.It, _ queries.FindTeams,
 ) ([]data.Team, error) {
 	return []data.Team{
 		{ID: 1, Name: "Breakaway", Color: data.ColorOrange},

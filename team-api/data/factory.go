@@ -14,8 +14,7 @@ func (f *Factory) New(
 		p creates.It `key:"data.Person"`
 	}, create *creates.It,
 ) any {
-	switch create.Key() {
-	case "data.Person":
+	if create.Key() == "data.Person" {
 		return new(Person)
 	}
 	return nil

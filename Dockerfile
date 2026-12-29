@@ -10,6 +10,8 @@ RUN export CGO_ENABLED=0 GOOS=linux && \
     go build -o /go/bin/api-connector-srv ./adb2c/cmd/api-connector-srv
 
 FROM alpine:3 AS runtime
+# Links the published packages to this repository.
+LABEL org.opencontainers.image.source="https://github.com/Miruken-Go/demo.microservice"
 ARG app_version="0.0.0.0"
 ARG app_source_url="https://github.com/Miruken-Go/demo.microservice"
 ENV App__Version=$app_version

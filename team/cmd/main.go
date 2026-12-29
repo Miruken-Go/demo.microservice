@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"net/http/pprof"
@@ -10,6 +11,7 @@ import (
 	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/go-logr/logr"
 	"github.com/go-logr/zerologr"
 	"github.com/knadh/koanf/parsers/yaml"
 	"github.com/knadh/koanf/providers/file"
@@ -28,7 +30,6 @@ import (
 	"github.com/miruken-go/miruken/v2/setup"
 	play "github.com/miruken-go/miruken/validates/play/v2"
 	"github.com/rs/zerolog"
-	"golang.org/x/net/context"
 )
 
 func main() {
@@ -65,7 +66,7 @@ func main() {
 					Value: &openapi3.SecurityScheme{
 						Type: "oauth2",
 						Flows: &openapi3.OAuthFlows{
-							Implicit: &openapi3.OAuthFlow{
+							Implicit: &openapi3.OAuthFlow{ //nolint:gosec // public OAuth endpoints, not credentials
 								AuthorizationURL: "https://majorleaguemirukenauthdev.b2clogin.com/majorleaguemirukenauthdev.onmicrosoft.com/oauth2/v2.0/authorize?p=b2c_1a_signup_signin",
 								TokenURL:         "https://majorleaguemirukenauthdev.b2clogin.com/majorleaguemirukenauthdev.onmicrosoft.com/oauth2/v2.0/token?p=b2c_1a_signup_signin",
 								Scopes: map[string]string{
@@ -104,8 +105,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	defer ctx.End(nil)
-
 	docs := openapiGen.Docs()
 
 	// polymorphic api endpoints
@@ -131,12 +130,20 @@ func main() {
 	mux.HandleFunc("/debug/pprof/symbol", pprof.Symbol)
 	mux.HandleFunc("/debug/pprof/trace", pprof.Trace)
 
+	// start HTTP server
+	err = serve(httpsrv.New(&mux, nil), logger)
+	ctx.End(nil)
+	if err != nil {
+		logger.Error(err, "Unable to start HTTP server")
+		os.Exit(1)
+	}
+}
+
+// serve runs srv until it fails or the process is told to stop.
+func serve(srv *http.Server, logger logr.Logger) error {
 	// handle SIGINT (CTRL+C) gracefully.
 	notify, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
-
-	// start HTTP server
-	srv := httpsrv.New(&mux, nil)
 
 	srvErr := make(chan error, 1)
 	go func() {
@@ -144,13 +151,12 @@ func main() {
 	}()
 
 	select {
-	case err = <-srvErr:
+	case err := <-srvErr:
 		if !errors.Is(err, http.ErrServerClosed) {
-			logger.Error(err, "Unable to start HTTP server")
-			os.Exit(1)
+			return err
 		}
 		logger.Info("Stopped serving new HTTP connections")
-		return
+		return nil
 	case <-notify.Done():
 		stop()
 	}
@@ -163,4 +169,5 @@ func main() {
 		_ = srv.Close()
 	}
 	logger.Info("Graceful shutdown complete")
+	return nil
 }

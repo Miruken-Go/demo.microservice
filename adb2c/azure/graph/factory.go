@@ -10,7 +10,6 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
 	"github.com/golang-jwt/jwt/v5"
-	msgraphsdk "github.com/microsoftgraph/msgraph-sdk-go"
 	msgraphsdkgo "github.com/microsoftgraph/msgraph-sdk-go"
 	"github.com/miruken-go/miruken/v2/config"
 	"github.com/miruken-go/miruken/v2/provides"
@@ -52,20 +51,7 @@ func (f *Factory) ClientSecret(
 	_ *provides.It,
 	subject security.Subject,
 ) (*Client[*azidentity.ClientSecretCredential], error) {
-	var token *jwt.Token
-
-	// Find jwt credential
-	for _, c := range subject.Credentials() {
-		if t, ok := c.(*jwt.Token); ok {
-			token = t
-		}
-	}
-	if token == nil {
-		return nil, nil
-	}
-
-	// Expect jwt map claims
-	claims, ok := token.Claims.(jwt.MapClaims)
+	claims, ok := jwtClaims(subject)
 	if !ok {
 		return nil, nil
 	}
@@ -132,13 +118,13 @@ func (f *Factory) ClientSecret(
 		return nil, err
 	}
 
-	requestAdapter, err := msgraphsdk.NewGraphRequestAdapter(auth)
+	requestAdapter, err := msgraphsdkgo.NewGraphRequestAdapter(auth)
 	if err != nil {
 		return nil, err
 	}
 
 	client := &Client[*azidentity.ClientSecretCredential]{
-		msgraphsdk.NewGraphServiceClient(requestAdapter),
+		msgraphsdkgo.NewGraphServiceClient(requestAdapter),
 		cred,
 	}
 
@@ -154,4 +140,19 @@ func (f *Factory) secret(clientID string) string {
 		}
 	}
 	return ""
+}
+
+// jwtClaims returns the claims of the subject's jwt credential.
+func jwtClaims(subject security.Subject) (jwt.MapClaims, bool) {
+	var token *jwt.Token
+	for _, c := range subject.Credentials() {
+		if t, ok := c.(*jwt.Token); ok {
+			token = t
+		}
+	}
+	if token == nil {
+		return nil, false
+	}
+	claims, ok := token.Claims.(jwt.MapClaims)
+	return claims, ok
 }

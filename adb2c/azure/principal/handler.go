@@ -6,6 +6,8 @@ import (
 	context0 "context"
 	"encoding/json"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/data/azcosmos"
@@ -167,6 +169,7 @@ func (h *Handler) Get(
 	}
 }
 
+//nolint:contextcheck // ctx is optional for callers that have none
 func (h *Handler) Find(
 	_ *handles.It, find api.FindPrincipals,
 	_ *struct{ args.Optional }, ctx context0.Context,
@@ -220,8 +223,8 @@ func (h *Handler) Expand(
 	_ *handles.It, expand api.ExpandPrincipals,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) *promise.Promise[[]api.Principal] {
-	return promise.New(nil, func(
-		resolve func([]api.Principal), reject func(error), onCancel func(func())) {
+	return promise.New(ctx, func(
+		resolve func([]api.Principal), reject func(error), _ func(func())) {
 		queue := make(map[string][]string, len(expand.PrincipalIDs))
 		for _, pid := range expand.PrincipalIDs {
 			if _, ok := queue[pid]; !ok {
@@ -270,11 +273,9 @@ func (h *Handler) Expand(
 					}
 					path := queue[principal.ID]
 					for _, childID := range principal.IncludedIDs {
-						for _, ancestorID := range path {
-							if childID == ancestorID {
-								reject(fmt.Errorf("circular reference detected: %s", childID))
-								return
-							}
+						if slices.Contains(path, childID) {
+							reject(fmt.Errorf("circular reference detected: %s", childID))
+							return
 						}
 						next[childID] = append(path, childID)
 					}
@@ -283,50 +284,58 @@ func (h *Handler) Expand(
 			}
 
 			if expand.Squash {
-				// Squash removes principals having all children with
-				// the same type.  This represents a pure grouping
-				// which may not be useful for authorization.
-				for _, path := range queue {
-					if cnt := len(path); cnt > 1 {
-						pid := path[cnt-2]
-						if parent, ok := principals[pid]; ok {
-							matches := 0
-							pt := parent.Type
-							for _, child := range parent.Includes {
-								if child, ok = principals[child.ID]; ok {
-									if child.Type != pt {
-										break
-									}
-									matches++
-								}
-							}
-							// All children are same type so remove parent
-							if matches == len(parent.Includes) {
-								delete(principals, pid)
-							}
-						}
-					}
-				}
+				squash(queue, principals)
 			}
 
 			queue = next
 			ids = ids[:0]
 		}
 
-		result := make([]api.Principal, 0, len(principals))
-		for _, p := range principals {
-			result = append(result, p)
-		}
-		resolve(result)
+		resolve(slices.AppendSeq(
+			make([]api.Principal, 0, len(principals)), maps.Values(principals)))
 	})
+}
+
+// squash removes principals having all children with the same type.
+// This represents a pure grouping which may not be useful for
+// authorization.
+func squash(
+	paths map[string][]string,
+	principals map[string]api.Principal,
+) {
+	for _, path := range paths {
+		cnt := len(path)
+		if cnt <= 1 {
+			continue
+		}
+		pid := path[cnt-2]
+		parent, ok := principals[pid]
+		if !ok {
+			continue
+		}
+		matches := 0
+		pt := parent.Type
+		for _, child := range parent.Includes {
+			if child, ok = principals[child.ID]; ok {
+				if child.Type != pt {
+					break
+				}
+				matches++
+			}
+		}
+		// All children are same type so remove parent
+		if matches == len(parent.Includes) {
+			delete(principals, pid)
+		}
+	}
 }
 
 func (h *Handler) Implied(
 	_ *handles.It, implied api.ImpliedPrincipals,
 	_ *struct{ args.Optional }, ctx context0.Context,
 ) *promise.Promise[[]string] {
-	return promise.New(nil, func(
-		resolve func([]string), reject func(error), onCancel func(func())) {
+	return promise.New(ctx, func(
+		resolve func([]string), reject func(error), _ func(func())) {
 		if ctx == nil {
 			ctx = context0.Background()
 		}

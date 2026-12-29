@@ -97,6 +97,9 @@ linters:
       - linters: [gocritic]
         text: "hugeParam"
         source: "HandleContext"
+      # Validation rule maps repeat field names and tags by design.
+      - linters: [goconst]
+        source: '^\s*"\w+":\s*"'
       # Tests assert on results rather than check every error, and repeat
       # values and shapes on purpose.
       - path: '(_test\.go$|(^|/)test/)'

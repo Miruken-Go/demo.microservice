@@ -87,11 +87,8 @@ func (suite *EnrichTestSuite) TestHandler() {
 
 		resp, err := http2.DefaultClient.Do(req)
 		suite.Nil(err, "post failed")
+		defer func() { _ = resp.Body.Close() }()
 		suite.True(resp.StatusCode >= 200 && resp.StatusCode < 300, "post failed")
-
-		defer func(Body io.ReadCloser) {
-			_ = Body.Close()
-		}(resp.Body)
 
 		respBytes, err := io.ReadAll(resp.Body)
 		suite.Nil(err, "response read failed")
@@ -102,11 +99,14 @@ func (suite *EnrichTestSuite) TestHandler() {
 	})
 
 	suite.Run("Unauthorized", func() {
-		request, _ := json2.Marshal(enrich.Request{})
+		request, err := json2.Marshal(enrich.Request{})
+		suite.Nil(err)
 		reqBytes := bytes.NewReader(request)
 		req, _ := http2.NewRequest("POST", suite.srv.URL, reqBytes)
 		req.Header.Set("Content-Type", "application/json")
-		resp, _ := http2.DefaultClient.Do(req)
+		resp, err := http2.DefaultClient.Do(req)
+		suite.Require().NoError(err)
+		defer func() { _ = resp.Body.Close() }()
 		suite.Equal(http2.StatusUnauthorized, resp.StatusCode)
 	})
 }

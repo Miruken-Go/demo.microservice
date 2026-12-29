@@ -7,7 +7,8 @@ import "github.com/miruken-go/miruken/v2/creates"
 // Factory creates api components from a type id.
 type Factory struct{}
 
-func (F *Factory) New(
+//nolint:cyclop // one case for each type id
+func (f *Factory) New(
 	_ *struct {
 		u creates.It `key:"api.User"`
 		s creates.It `key:"api.Subject"`

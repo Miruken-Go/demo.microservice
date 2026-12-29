@@ -36,6 +36,8 @@ images, the .NET 11 SDK for [GitVersion](https://gitversion.net) and git.
 
     make                      # build, vet and test
     make MIRUKEN=local        # the same, against ../miruken
+    make lint                 # every lint issue in every module
+    make lint-new             # only those added since origin/main
     make images VERSION=dev   # build the container images
     make version              # the version the next release would get
 

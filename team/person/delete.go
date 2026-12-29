@@ -6,7 +6,7 @@ import (
 )
 
 func (h *Handler) Delete(
-	_ *handles.It, del *commands.DeletePeople,
+	_ *handles.It, _ *commands.DeletePeople,
 ) error {
 	return nil
 }

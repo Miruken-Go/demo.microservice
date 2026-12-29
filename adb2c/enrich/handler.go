@@ -166,17 +166,16 @@ func (e *Handler) parseScope(
 	for _, principal := range principals {
 		d, typ := filepath.Split(principal)
 		d = strings.TrimSuffix(d, "/")
-		if d == "" {
+		switch {
+		case d == "":
 			return "", nil, fmt.Errorf("scope %q is missing domain", principal)
-		} else if typ == "" {
+		case typ == "":
 			return "", nil, fmt.Errorf("scope %q is missing principal type", principal)
-		} else if domain != "" {
-			if d != domain {
-				return "", nil, fmt.Errorf(
-					"scope %q does not match expected domain %q", principal, domain)
-			}
-		} else {
+		case domain == "":
 			domain = d
+		case d != domain:
+			return "", nil, fmt.Errorf(
+				"scope %q does not match expected domain %q", principal, domain)
 		}
 		types = append(types, typ)
 	}

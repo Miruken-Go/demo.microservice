@@ -21,7 +21,7 @@ type (
 )
 
 func (h *Handler) Find(
-	_ *handles.It, find queries.FindPeople,
+	_ *handles.It, _ queries.FindPeople,
 ) ([]data.Person, error) {
 	return []data.Person{
 		{ID: 1, FirstName: "John", LastName: "Smith", BirthDate: time.Now()},
