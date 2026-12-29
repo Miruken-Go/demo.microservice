@@ -19,7 +19,7 @@ require (
 	github.com/knadh/koanf/providers/env/v2 v2.0.2
 	github.com/knadh/koanf/providers/file v1.2.1
 	github.com/knadh/koanf/v2 v2.4.1
-	github.com/microsoftgraph/msgraph-sdk-go v1.100.0
+	github.com/microsoftgraph/msgraph-sdk-go v1.109.0
 	github.com/microsoftgraph/msgraph-sdk-go-core v1.4.1
 	github.com/miruken-go/miruken v0.33.0
 	github.com/miruken-go/miruken/api/http/httpsrv/openapi v0.33.0
