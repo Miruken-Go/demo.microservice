@@ -105,10 +105,10 @@ func (e *Handler) ServeHTTP(
 }
 
 func (e *Handler) getClaims(
-	domain           string,
-	principalTypes   []string,
+	domain string,
+	principalTypes []string,
 	scopedPrincipals []api2.ScopedPrincipals,
-	h                miruken.Handler,
+	h miruken.Handler,
 ) (map[string]any, error) {
 	claims := make(map[string]any)
 

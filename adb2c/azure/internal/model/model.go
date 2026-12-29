@@ -32,7 +32,7 @@ type (
 // Subject
 
 func (m *Subject) ToApi() api.Subject {
-	scopes   := m.Scopes
+	scopes := m.Scopes
 	scopedPs := make([]api.ScopedPrincipals, len(scopes))
 	for i, scope := range scopes {
 		principals := make([]api.Principal, len(scope.PrincipalIds))
@@ -53,10 +53,10 @@ func (m SubjectMap) ToApi() api.Subject {
 		scopes := val.([]any)
 		scopedPs = make([]api.ScopedPrincipals, len(scopes))
 		for i, scope := range scopes {
-			scopeMap     := scope.(map[string]any)
-			scopeName    := scopeMap["name"].(string)
+			scopeMap := scope.(map[string]any)
+			scopeName := scopeMap["name"].(string)
 			principalIds := scopeMap["principalIds"].([]any)
-			ps  := make([]api.Principal, len(principalIds))
+			ps := make([]api.Principal, len(principalIds))
 			for j, pid := range principalIds {
 				ps[j] = api.Principal{Id: pid.(string)}
 			}
@@ -73,7 +73,7 @@ func (m SubjectMap) ToApi() api.Subject {
 // Principal
 
 func (m *Principal) ToApi() api.Principal {
-	ids      := m.IncludedIds
+	ids := m.IncludedIds
 	included := make([]api.Principal, len(ids))
 	for i, id := range ids {
 		included[i] = api.Principal{Id: id}
@@ -86,4 +86,3 @@ func (m *Principal) ToApi() api.Principal {
 		Includes:    included,
 	}
 }
-

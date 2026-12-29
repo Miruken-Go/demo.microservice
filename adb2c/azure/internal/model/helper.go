@@ -38,4 +38,3 @@ func Difference[T ~[]E, E comparable](items T, remove ...E) (T, bool) {
 	}
 	return items, removed
 }
-

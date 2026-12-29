@@ -15,14 +15,13 @@ import (
 
 //go:generate $GOPATH/bin/miruken -tests
 
-type Handler struct {}
-
+type Handler struct{}
 
 func (h *Handler) List(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, list api.ListUsers,
+	}, list api.ListUsers,
 	client *graph.Client[*azidentity.ClientSecretCredential],
 	_ *struct{ args.Optional }, ctx context.Context,
 ) ([]api.User, error) {
@@ -56,7 +55,6 @@ func (h *Handler) List(
 	return users, nil
 }
 
-
 var (
-	userFields = []string {"id","givenName","surname","displayName","mail"}
+	userFields = []string{"id", "givenName", "surname", "displayName", "mail"}
 )

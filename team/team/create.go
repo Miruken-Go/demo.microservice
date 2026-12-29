@@ -8,13 +8,13 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/miruken-go/demo.microservice/team-api/commands"
 	"github.com/miruken-go/demo.microservice/team-api/data"
+	"github.com/miruken-go/miruken/security/jwt/v2"
 	"github.com/miruken-go/miruken/v2"
 	"github.com/miruken-go/miruken/v2/api"
 	"github.com/miruken-go/miruken/v2/args"
 	"github.com/miruken-go/miruken/v2/handles"
 	"github.com/miruken-go/miruken/v2/promise"
 	"github.com/miruken-go/miruken/v2/security/authorizes"
-	"github.com/miruken-go/miruken/security/jwt/v2"
 	play "github.com/miruken-go/miruken/validates/play/v2"
 )
 
@@ -55,7 +55,7 @@ func (h *Handler) Create(
 		handles.It
 		authorizes.Required
 		jwt.Scope `name:"Team.Create"`
-	  }, create *commands.CreateTeam,
+	}, create *commands.CreateTeam,
 	ctx miruken.HandleContext,
 ) *promise.Promise[data.Team] {
 	composer := ctx.Composer

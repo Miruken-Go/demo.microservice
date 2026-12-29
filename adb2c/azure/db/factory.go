@@ -32,12 +32,11 @@ type (
 	}
 )
 
-
 func (f *Factory) Constructor(
 	_ *struct {
 		args.Optional
 		args.FromOptions
-	  }, options Options,
+	}, options Options,
 	_ *struct{ args.Optional }, logger logr.Logger,
 ) {
 	f.opts = options
@@ -51,7 +50,7 @@ func (f *Factory) Constructor(
 func (f *Factory) NewAzClient(
 	_ *struct {
 		provides.Single `mode:"covariant"`
-	  }, p *provides.It,
+	}, p *provides.It,
 	hc miruken.HandleContext,
 ) (*azcosmos.Client, error) {
 	typ := p.Key().(reflect.Type)
@@ -65,7 +64,7 @@ func (f *Factory) NewAzClient(
 func (f *Factory) NewSqlxClient(
 	_ *struct {
 		provides.Single `mode:"covariant"`
-	  }, p *provides.It,
+	}, p *provides.It,
 	hc miruken.HandleContext,
 ) (*sqlx.DB, error) {
 	typ := p.Key().(reflect.Type)
@@ -78,7 +77,7 @@ func (f *Factory) NewSqlxClient(
 
 func (f *Factory) Startup(
 	ctx context.Context,
-	h   miruken.Handler,
+	h miruken.Handler,
 ) *promise.Promise[struct{}] {
 	provisions := f.opts.Provision
 	if len(provisions) == 0 {
@@ -91,7 +90,6 @@ func (f *Factory) Startup(
 	return promise.All(ctx, promises...).Erase()
 }
 
-
 func (f *Factory) Shutdown(
 	ctx context.Context,
 ) *promise.Promise[struct{}] {
@@ -100,7 +98,7 @@ func (f *Factory) Shutdown(
 
 func (f *Factory) config(
 	typ, defTyp reflect.Type,
-	h    miruken.Handler,
+	h miruken.Handler,
 ) (*Config, error) {
 	cfg, ok := f.opts.Clients[typ]
 	if ok {
@@ -125,7 +123,7 @@ func (f *Factory) config(
 func (f *Factory) provision(
 	ctx context.Context,
 	typ reflect.Type,
-	h   miruken.Handler,
+	h miruken.Handler,
 ) *promise.Promise[struct{}] {
 	cfg, err := f.config(typ, clientType, h)
 	if err != nil {
@@ -138,9 +136,8 @@ func (f *Factory) provision(
 	return ProvisionDatabase(ctx, client, cfg, f.logger)
 }
 
-
 func newAzClient(
-	cfg     *Config,
+	cfg *Config,
 	require bool,
 ) (*azcosmos.Client, error) {
 	if uri := cfg.ConnectionUri; uri == "" {
@@ -154,7 +151,7 @@ func newAzClient(
 }
 
 func newSqlxClient(
-	cfg     *Config,
+	cfg *Config,
 	require bool,
 ) (*sqlx.DB, error) {
 	if uri := cfg.ConnectionUri; uri == "" {
@@ -166,7 +163,6 @@ func newSqlxClient(
 		return sqlx.Open("gocosmos", uri)
 	}
 }
-
 
 var (
 	clientType = reflect.TypeOf((*azcosmos.Client)(nil))

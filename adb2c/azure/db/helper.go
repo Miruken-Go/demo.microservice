@@ -1,6 +1,7 @@
 package db
 
 import (
+	context0 "context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,21 +12,20 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/data/azcosmos"
 	"github.com/go-logr/logr"
 	"github.com/miruken-go/miruken/v2/promise"
-	"golang.org/x/net/context"
 )
 
 func ReadItem[T any](
-	ctx       context.Context,
-	id        string,
-	pk        azcosmos.PartitionKey,
+	ctx context0.Context,
+	id string,
+	pk azcosmos.PartitionKey,
 	container *azcosmos.ContainerClient,
-	opts      *azcosmos.ItemOptions,
+	opts *azcosmos.ItemOptions,
 ) (azcosmos.ItemResponse, T, bool, error) {
 	if container == nil {
 		panic("container cannot be nil")
 	}
 	if ctx == nil {
-		ctx = context.Background()
+		ctx = context0.Background()
 	}
 	var item T
 	var resError *azcore.ResponseError
@@ -42,11 +42,11 @@ func ReadItem[T any](
 }
 
 func CreateItem[T any](
-	ctx       context.Context,
-	item      *T,
-	pk        azcosmos.PartitionKey,
+	ctx context0.Context,
+	item *T,
+	pk azcosmos.PartitionKey,
 	container *azcosmos.ContainerClient,
-	opts      *azcosmos.ItemOptions,
+	opts *azcosmos.ItemOptions,
 ) (azcosmos.ItemResponse, error) {
 	if container == nil {
 		panic("container cannot be nil")
@@ -56,24 +56,24 @@ func CreateItem[T any](
 		return azcosmos.ItemResponse{}, err
 	}
 	if ctx == nil {
-		ctx = context.Background()
+		ctx = context0.Background()
 	}
 	return container.CreateItem(ctx, pk, bytes, opts)
 }
 
 func ReplaceItem[T any](
-	ctx       context.Context,
-	op        func(*T) (bool, error),
-	id        string,
-	pk        azcosmos.PartitionKey,
+	ctx context0.Context,
+	op func(*T) (bool, error),
+	id string,
+	pk azcosmos.PartitionKey,
 	container *azcosmos.ContainerClient,
-	opts      *azcosmos.ItemOptions,
+	opts *azcosmos.ItemOptions,
 ) (azcosmos.ItemResponse, bool, error) {
 	if container == nil {
 		panic("container cannot be nil")
 	}
 	if ctx == nil {
-		ctx = context.Background()
+		ctx = context0.Background()
 	}
 	var resError *azcore.ResponseError
 	res, err := container.ReadItem(ctx, pk, id, nil)
@@ -112,17 +112,17 @@ func ReplaceItem[T any](
 }
 
 func DeleteItem(
-	ctx       context.Context,
-	id        string,
-	pk        azcosmos.PartitionKey,
+	ctx context0.Context,
+	id string,
+	pk azcosmos.PartitionKey,
 	container *azcosmos.ContainerClient,
-	opts      *azcosmos.ItemOptions,
+	opts *azcosmos.ItemOptions,
 ) (azcosmos.ItemResponse, bool, error) {
 	if container == nil {
 		panic("container cannot be nil")
 	}
 	if ctx == nil {
-		ctx = context.Background()
+		ctx = context0.Background()
 	}
 	var resError *azcore.ResponseError
 	res, err := container.DeleteItem(ctx, pk, id, opts)
@@ -135,8 +135,8 @@ func DeleteItem(
 }
 
 func Container(
-	azClient    *azcosmos.Client,
-	databaseId  string,
+	azClient *azcosmos.Client,
+	databaseId string,
 	containerId string,
 ) *azcosmos.ContainerClient {
 	if azClient == nil {
@@ -154,10 +154,10 @@ func Container(
 }
 
 func ProvisionDatabase(
-	ctx      context.Context,
+	ctx context0.Context,
 	azClient *azcosmos.Client,
-	cfg      *Config,
-	logger   logr.Logger,
+	cfg *Config,
+	logger logr.Logger,
 ) *promise.Promise[struct{}] {
 	if azClient == nil {
 		panic("azClient cannot be nil")
@@ -168,7 +168,6 @@ func ProvisionDatabase(
 
 	return promise.New(nil, func(
 		resolve func(struct{}), reject func(error), onCancel func(func())) {
-
 		var options *azcosmos.CreateDatabaseOptions
 		th := cfg.ThroughputChoice()
 		if th != nil {
@@ -232,10 +231,10 @@ func ProvisionDatabase(
 }
 
 func ProvisionContainer(
-	ctx      context.Context,
+	ctx context0.Context,
 	database *azcosmos.DatabaseClient,
-	cfg      *ContainerConfig,
-	logger   logr.Logger,
+	cfg *ContainerConfig,
+	logger logr.Logger,
 ) *promise.Promise[struct{}] {
 	if database == nil {
 		panic("database cannot be nil")

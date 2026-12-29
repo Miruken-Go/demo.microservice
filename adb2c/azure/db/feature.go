@@ -15,7 +15,6 @@ type Installer struct {
 	provision []reflect.Type
 }
 
-
 func (i *Installer) Install(b *setup.Builder) error {
 	if b.Tag(&featureTag) {
 		b.Specs(&Factory{})

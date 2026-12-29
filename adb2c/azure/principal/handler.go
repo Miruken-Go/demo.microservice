@@ -3,6 +3,7 @@ package principal
 //go:generate $GOPATH/bin/miruken -tests
 
 import (
+	context0 "context"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -18,7 +19,6 @@ import (
 	"github.com/miruken-go/miruken/v2/promise"
 	"github.com/miruken-go/miruken/v2/security/authorizes"
 	play "github.com/miruken-go/miruken/validates/play/v2"
-	"golang.org/x/net/context"
 )
 
 type (
@@ -53,8 +53,8 @@ func (h *Handler) Create(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, create api.CreatePrincipal,
-	_ *struct{ args.Optional }, ctx context.Context,
+	}, create api.CreatePrincipal,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) (p api.PrincipalCreated, err error) {
 	id := model.NewId()
 	principal := model.Principal{
@@ -78,11 +78,11 @@ func (h *Handler) Include(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, assign api.IncludePrincipals,
-	_ *struct{ args.Optional }, ctx context.Context,
+	}, assign api.IncludePrincipals,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
 	pid := assign.PrincipalId
-	pk  := azcosmos.NewPartitionKeyString(assign.Scope)
+	pk := azcosmos.NewPartitionKeyString(assign.Scope)
 	_, found, err := db.ReplaceItem(ctx, func(principal *model.Principal) (bool, error) {
 		updated, changed := model.Union(principal.IncludedIds, assign.IncludedIds...)
 		if changed {
@@ -104,8 +104,8 @@ func (h *Handler) Exclude(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, revoke api.ExcludePrincipals,
-	_ *struct{ args.Optional }, ctx context.Context,
+	}, revoke api.ExcludePrincipals,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
 	pid := revoke.PrincipalId
 	pk := azcosmos.NewPartitionKeyString(revoke.Scope)
@@ -134,8 +134,8 @@ func (h *Handler) Remove(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, remove api.RemovePrincipal,
-	_ *struct{ args.Optional }, ctx context.Context,
+	}, remove api.RemovePrincipal,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
 	pid := remove.PrincipalId
 	pk := azcosmos.NewPartitionKeyString(remove.Scope)
@@ -152,7 +152,7 @@ func (h *Handler) Remove(
 
 func (h *Handler) Get(
 	_ *handles.It, get api.GetPrincipal,
-	_ *struct{ args.Optional }, ctx context.Context,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) (api.Principal, miruken.HandleResult) {
 	pid := get.PrincipalId
 	pk := azcosmos.NewPartitionKeyString(get.Scope)
@@ -169,7 +169,7 @@ func (h *Handler) Get(
 
 func (h *Handler) Find(
 	_ *handles.It, find api.FindPrincipals,
-	_ *struct{ args.Optional }, ctx context.Context,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) ([]api.Principal, error) {
 	var sql strings.Builder
 	sql.WriteString("SELECT * FROM principal p")
@@ -191,7 +191,7 @@ func (h *Handler) Find(
 	}
 
 	if ctx == nil {
-		ctx = context.Background()
+		ctx = context0.Background()
 	}
 
 	pk := azcosmos.NewPartitionKeyString(find.Scope)
@@ -218,11 +218,10 @@ func (h *Handler) Find(
 
 func (h *Handler) Expand(
 	_ *handles.It, expand api.ExpandPrincipals,
-	_ *struct{ args.Optional }, ctx context.Context,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) *promise.Promise[[]api.Principal] {
 	return promise.New(nil, func(
 		resolve func([]api.Principal), reject func(error), onCancel func(func())) {
-
 		queue := make(map[string][]string, len(expand.PrincipalIds))
 		for _, pid := range expand.PrincipalIds {
 			if _, ok := queue[pid]; !ok {
@@ -231,7 +230,7 @@ func (h *Handler) Expand(
 		}
 
 		if ctx == nil {
-			ctx = context.Background()
+			ctx = context0.Background()
 		}
 
 		ids := make([]string, 0, len(queue))
@@ -324,13 +323,12 @@ func (h *Handler) Expand(
 
 func (h *Handler) Implied(
 	_ *handles.It, implied api.ImpliedPrincipals,
-	_ *struct{ args.Optional }, ctx context.Context,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) *promise.Promise[[]string] {
 	return promise.New(nil, func(
 		resolve func([]string), reject func(error), onCancel func(func())) {
-
 		if ctx == nil {
-			ctx = context.Background()
+			ctx = context0.Background()
 		}
 
 		queue := implied.PrincipalIds

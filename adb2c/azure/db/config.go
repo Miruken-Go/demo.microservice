@@ -17,13 +17,13 @@ type (
 	}
 
 	ThroughputConfig struct {
-		Manual *struct{
+		Manual *struct {
 			Throughput int32
 		}
-		AutoScale *struct{
+		AutoScale *struct {
 			StartingMaxThroughput int32
 		}
-		AutoScaleIncrement *struct{
+		AutoScaleIncrement *struct {
 			StartingMaxThroughput int32
 			IncrementPercentage   int32
 		}
@@ -68,7 +68,6 @@ func (c *Config) ThroughputChoice() *azcosmos.ThroughputProperties {
 func (c *ContainerConfig) ThroughputChoice() *azcosmos.ThroughputProperties {
 	return toThroughput(c.Throughput)
 }
-
 
 func toThroughput(th *ThroughputConfig) *azcosmos.ThroughputProperties {
 	if th != nil {

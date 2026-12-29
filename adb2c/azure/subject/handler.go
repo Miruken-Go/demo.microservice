@@ -1,6 +1,7 @@
 package subject
 
 import (
+	context0 "context"
 	"slices"
 	"strings"
 	"time"
@@ -18,7 +19,6 @@ import (
 	"github.com/miruken-go/miruken/v2/promise"
 	"github.com/miruken-go/miruken/v2/security/authorizes"
 	play "github.com/miruken-go/miruken/validates/play/v2"
-	"golang.org/x/net/context"
 )
 
 //go:generate $GOPATH/bin/miruken -tests
@@ -43,11 +43,11 @@ const (
 )
 
 func (h *Handler) Constructor(
-	db     *sqlx.DB,
+	db *sqlx.DB,
 	client *azcosmos.Client,
 	_ *struct{ args.Optional }, translator ut.Translator,
 ) {
-	h.db       = db
+	h.db = db
 	h.subjects = db2.Container(client, database, container)
 	h.setValidationRules(translator)
 }
@@ -56,8 +56,8 @@ func (h *Handler) Create(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, create api.CreateSubject,
-	_ *struct{ args.Optional }, ctx context.Context,
+	}, create api.CreateSubject,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) (s api.SubjectCreated, err error) {
 	id := create.SubjectId
 	if id == "" {
@@ -78,11 +78,11 @@ func (h *Handler) Assign(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, assign api.AssignPrincipals,
-	_ *struct{ args.Optional }, ctx context.Context,
+	}, assign api.AssignPrincipals,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
 	sid := assign.SubjectId
-	pk  := azcosmos.NewPartitionKeyString(sid)
+	pk := azcosmos.NewPartitionKeyString(sid)
 	_, found, err := db2.ReplaceItem(ctx, func(subject *model.Subject) (bool, error) {
 		var scope *model.Scope
 		idx := slices.IndexFunc(subject.Scopes, func(s model.Scope) bool {
@@ -90,7 +90,7 @@ func (h *Handler) Assign(
 		})
 		if idx < 0 {
 			subject.Scopes = append(subject.Scopes, model.Scope{Name: assign.Scope})
-			idx = len(subject.Scopes)-1
+			idx = len(subject.Scopes) - 1
 		}
 		var changed bool
 		scope = &subject.Scopes[idx]
@@ -115,8 +115,8 @@ func (h *Handler) Revoke(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, revoke api.RevokePrincipals,
-	_ *struct{ args.Optional }, ctx context.Context,
+	}, revoke api.RevokePrincipals,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
 	sid := revoke.SubjectId
 	pk := azcosmos.NewPartitionKeyString(sid)
@@ -155,11 +155,11 @@ func (h *Handler) Remove(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, remove api.RemoveSubject,
-	_ *struct{ args.Optional }, ctx context.Context,
+	}, remove api.RemoveSubject,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) miruken.HandleResult {
 	sid := remove.SubjectId
-	pk  := azcosmos.NewPartitionKeyString(sid)
+	pk := azcosmos.NewPartitionKeyString(sid)
 	_, found, err := db2.DeleteItem(ctx, sid, pk, h.subjects, nil)
 	switch {
 	case !found:
@@ -175,11 +175,11 @@ func (h *Handler) Get(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, get api.GetSubject,
-	_ *struct{ args.Optional }, ctx context.Context,
+	}, get api.GetSubject,
+	_ *struct{ args.Optional }, ctx context0.Context,
 ) (api.Subject, miruken.HandleResult) {
 	sid := get.SubjectId
-	pk  := azcosmos.NewPartitionKeyString(sid)
+	pk := azcosmos.NewPartitionKeyString(sid)
 	_, item, found, err := db2.ReadItem[model.Subject](ctx, sid, pk, h.subjects, nil)
 	switch {
 	case !found:
@@ -195,13 +195,12 @@ func (h *Handler) Find(
 	_ *struct {
 		handles.It
 		authorizes.Required
-	  }, find api.FindSubjects,
-	_ *struct{ args.Optional }, ctx context.Context,
+	}, find api.FindSubjects,
+	_ *struct{ args.Optional }, ctx context0.Context,
 	hc miruken.HandleContext,
 ) *promise.Promise[[]api.Subject] {
 	return promise.New(nil, func(
 		resolve func([]api.Subject), reject func(error), onCancel func(func())) {
-
 		var params []any
 		var sql strings.Builder
 		sql.WriteString("SELECT CROSS PARTITION s.id, s.scopes FROM s")
@@ -235,7 +234,7 @@ func (h *Handler) Find(
 		sql.WriteString(container)
 
 		if ctx == nil {
-			ctx = context.Background()
+			ctx = context0.Background()
 		}
 		rows, err := h.db.QueryxContext(ctx, sql.String(), params...)
 		if err != nil {
@@ -304,7 +303,7 @@ func (h *Handler) setValidationRules(
 
 	_ = h.Validates6.WithRules(
 		play.Rules{
-			play.Type[struct{
+			play.Type[struct {
 				Scope        string
 				PrincipalIds []string
 				Exact        bool

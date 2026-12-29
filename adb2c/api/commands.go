@@ -11,7 +11,6 @@ type (
 		SubjectId string
 	}
 
-
 	// Principals
 
 	// AssignPrincipals assigns principals to a Subject.

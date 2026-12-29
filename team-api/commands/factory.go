@@ -16,14 +16,19 @@ func (f *Factory) New(
 		dp creates.It `key:"commands.DeletePeople"`
 		ct creates.It `key:"commands.CreateTeam"`
 		ut creates.It `key:"commands.UpdateTeam"`
-	  }, create *creates.It,
+	}, create *creates.It,
 ) any {
 	switch create.Key() {
-	case "commands.CreatePerson": return new(CreatePerson)
-	case "commands.UpdatePerson": return new(UpdatePerson)
-	case "commands.DeletePeople": return new(DeletePeople)
-	case "commands.CreateTeam": return new(CreateTeam)
-	case "commands.UpdateTeam": return new(UpdateTeam)
+	case "commands.CreatePerson":
+		return new(CreatePerson)
+	case "commands.UpdatePerson":
+		return new(UpdatePerson)
+	case "commands.DeletePeople":
+		return new(DeletePeople)
+	case "commands.CreateTeam":
+		return new(CreateTeam)
+	case "commands.UpdateTeam":
+		return new(UpdateTeam)
 	}
 	return nil
 }

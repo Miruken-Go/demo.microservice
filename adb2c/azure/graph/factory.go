@@ -1,10 +1,11 @@
 package graph
 
 import (
-	a "github.com/microsoftgraph/msgraph-sdk-go-core/authentication"
 	"maps"
 	"sync"
 	"sync/atomic"
+
+	a "github.com/microsoftgraph/msgraph-sdk-go-core/authentication"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
@@ -31,20 +32,18 @@ type (
 	}
 )
 
-
 // Client
 
 func (c *Client[T]) Credential() azcore.TokenCredential {
 	return c.cred
 }
 
-
 // Factory
 
 func (f *Factory) Constructor(
 	_ *struct {
 		config.Load `path:"Graph"`
-	  }, cfg Config,
+	}, cfg Config,
 ) {
 	f.cfg = cfg
 }

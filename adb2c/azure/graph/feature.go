@@ -5,7 +5,7 @@ import (
 )
 
 // Installer enables azure credentials support.
-type Installer struct {}
+type Installer struct{}
 
 func (i *Installer) Install(b *setup.Builder) error {
 	if b.Tag(&featureTag) {

@@ -20,13 +20,12 @@ type (
 	// principals.
 	// Set Exact to true to suppress Principal hierarchy evaluation.
 	FindSubjects struct {
-		Filter *struct{
+		Filter *struct {
 			Scope        string
 			PrincipalIds []string
 			Exact        bool
 		}
 	}
-
 
 	// Principals
 

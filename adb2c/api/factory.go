@@ -9,7 +9,7 @@ type Factory struct{}
 
 func (F *Factory) New(
 	_ *struct {
-	    u creates.It `key:"api.User"`
+		u creates.It `key:"api.User"`
 		s creates.It `key:"api.Subject"`
 		p creates.It `key:"api.Principal"`
 
@@ -26,34 +26,52 @@ func (F *Factory) New(
 		dp creates.It `key:"api.RemovePrincipal"`
 		gp creates.It `key:"api.GetPrincipal"`
 		fp creates.It `key:"api.FindPrincipals"`
-	    xp creates.It `key:"api.ExpandPrincipals"`
-	    mp creates.It `key:"api.ImpliedPrincipals"`
+		xp creates.It `key:"api.ExpandPrincipals"`
+		mp creates.It `key:"api.ImpliedPrincipals"`
 
 		lu creates.It `key:"api.ListUsers"`
-	  }, create *creates.It,
+	}, create *creates.It,
 ) any {
 	switch create.Key() {
-	case "api.User": return new(User)
-	case "api.Subject": return new(Subject)
-	case "api.Principal": return new(Principal)
+	case "api.User":
+		return new(User)
+	case "api.Subject":
+		return new(Subject)
+	case "api.Principal":
+		return new(Principal)
 
-	case "api.CreateSubject": return new(CreateSubject)
-	case "api.AssignPrincipals": return new(AssignPrincipals)
-	case "api.RevokePrincipals": return new(RevokePrincipals)
-	case "api.RemoveSubject": return new(RemoveSubject)
-	case "api.GetSubject": return new(GetSubject)
-	case "api.FindSubjects": return new(FindSubjects)
+	case "api.CreateSubject":
+		return new(CreateSubject)
+	case "api.AssignPrincipals":
+		return new(AssignPrincipals)
+	case "api.RevokePrincipals":
+		return new(RevokePrincipals)
+	case "api.RemoveSubject":
+		return new(RemoveSubject)
+	case "api.GetSubject":
+		return new(GetSubject)
+	case "api.FindSubjects":
+		return new(FindSubjects)
 
-	case "api.CreatePrincipal": return new(CreatePrincipal)
-	case "api.IncludePrincipals": return new(IncludePrincipals)
-	case "api.ExcludePrincipals": return new(ExcludePrincipals)
-	case "api.RemovePrincipal": return new(RemovePrincipal)
-	case "api.GetPrincipal": return new(GetPrincipal)
-	case "api.FindPrincipals": return new(FindPrincipals)
-	case "api.ExpandPrincipals": return new(ExpandPrincipals)
-	case "api.ImpliedPrincipals": return new(ImpliedPrincipals)
+	case "api.CreatePrincipal":
+		return new(CreatePrincipal)
+	case "api.IncludePrincipals":
+		return new(IncludePrincipals)
+	case "api.ExcludePrincipals":
+		return new(ExcludePrincipals)
+	case "api.RemovePrincipal":
+		return new(RemovePrincipal)
+	case "api.GetPrincipal":
+		return new(GetPrincipal)
+	case "api.FindPrincipals":
+		return new(FindPrincipals)
+	case "api.ExpandPrincipals":
+		return new(ExpandPrincipals)
+	case "api.ImpliedPrincipals":
+		return new(ImpliedPrincipals)
 
-	case "api.ListUsers": return new(ListUsers)
+	case "api.ListUsers":
+		return new(ListUsers)
 	}
 	return nil
 }

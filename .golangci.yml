@@ -1,82 +1,128 @@
-linters-settings:
-  run:
-    concurrency: 8
-  errcheck:
-    check-type-assertions: true
-    check-blank: true
-  goconst:
-    min-len: 2
-    min-occurrences: 3
-  gocritic:
-    enabled-tags:
-      - diagnostic
-      - experimental
-      - opinionated
-      - performance
-      - style
-  govet:
-    check-shadowing: true
-  nolintlint:
-    require-explanation: true
-    require-specific: true
-  decorder:
-    dec-order:
-      - type
-      - const
-      - var
-      - func
-    ignore-underscore-vars: false
-    disable-dec-order-check: false
-    disable-init-func-first-check: false
-    disable-dec-num-check: false
-    disable-type-dec-num-check: true
-    disable-const-dec-num-check: false
-    disable-var-dec-num-check: false
+version: "2"
+run:
+  concurrency: 8
+  issues-exit-code: 1
 linters:
-  disable-all: true
+  default: none
   enable:
     - asasalint
-    - bodyclose
     - bidichk
+    - bodyclose
     - containedctx
     - contextcheck
     - cyclop
-#    - decorder
-    - depguard
     - dogsled
     - dupl
     - dupword
     - durationcheck
+    - errcheck
     - errchkjson
     - errname
-    - errcheck
     - errorlint
-    - exportloopref
     - exhaustive
     - goconst
     - gocritic
-    - gofmt
-    - goimports
     - gocyclo
     - gosec
-    - gosimple
     - govet
     - ineffassign
     - misspell
     - nolintlint
-#    - nakedret
     - prealloc
     - predeclared
     - revive
     - staticcheck
-    - stylecheck
     - thelper
     - tparallel
-    - typecheck
     - unconvert
     - unparam
     - usestdlibvars
     - whitespace
-#    - wsl
-run:
-  issues-exit-code: 1
+  settings:
+    cyclop:
+      # 10, the default, would break up the dispatcher for no gain.
+      max-complexity: 15
+    decorder:
+      dec-order:
+        - type
+        - const
+        - var
+        - func
+      ignore-underscore-vars: false
+      disable-dec-num-check: false
+      disable-type-dec-num-check: true
+      disable-const-dec-num-check: false
+      disable-var-dec-num-check: false
+      disable-dec-order-check: false
+      disable-init-func-first-check: false
+    goconst:
+      min-len: 2
+      min-occurrences: 3
+    gocritic:
+      disabled-checks:
+        # Result types say what they are; naming them all adds noise.
+        - unnamedResult
+      enabled-tags:
+        - diagnostic
+        - experimental
+        - opinionated
+        - performance
+        - style
+    exhaustive:
+      # A default case says the rest were considered.
+      default-signifies-exhaustive: true
+    govet:
+      enable:
+        - shadow
+    revive:
+      enable-default-rules: true
+      rules:
+        # Keep else where dropping it would widen a variable's scope.
+        - name: indent-error-flow
+          arguments: ["preserveScope"]
+        - name: superfluous-else
+          arguments: ["preserveScope"]
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      # HandleContext is part of every filter and constraint signature.
+      - linters: [gocritic]
+        text: "hugeParam"
+        source: "HandleContext"
+      # Tests assert on results rather than check every error, and repeat
+      # values and shapes on purpose.
+      - path: '(_test\.go$|(^|/)test/)'
+        linters: [errcheck, goconst, dupl, gosec, tparallel, dogsled, ineffassign, cyclop, gocyclo]
+      - path: '(_test\.go$|(^|/)test/)'
+        linters: [gocritic]
+        text: "(importShadow|hugeParam|ptrToRefParam|paramTypeCombine|tooManyResultsChecker)"
+      - path: '(_test\.go$|(^|/)test/)'
+        linters: [staticcheck]
+        text: "SA4006"
+      - path: '(_test\.go$|(^|/)test/)'
+        linters: [govet]
+        text: "shadow"
+      - path: '(_test\.go$|(^|/)test/)'
+        linters: [unparam]
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
