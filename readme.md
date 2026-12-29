@@ -70,6 +70,9 @@ GitHub release.
 
     make release-dry-run    # rehearse in a temporary clone, nothing is pushed
 
+If a release tags a version but cannot push its images, run the `images`
+workflow with that tag instead of releasing again.
+
 From 2.0.0 the module paths need the major version.  Run `make major`, commit
 with `+semver: major`, then release.
 

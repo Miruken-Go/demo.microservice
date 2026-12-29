@@ -1,0 +1,30 @@
+name: images
+
+# Publishes the images of a version already released, started by hand.  Use it
+# when the release tagged a version but could not push its images.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag, such as v0.9.0
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.version }}
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: make images push-images VERSION="$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
