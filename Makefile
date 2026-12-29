@@ -22,7 +22,7 @@ endif
 VERSION ?= v$(shell dotnet tool restore >/dev/null && dotnet gitversion --show-variable MajorMinorPatch)
 
 .DEFAULT_GOAL := ci
-.PHONY: ci build vet test images push-images version release release-dry-run update-miruken major
+.PHONY: ci build vet test images push-images version release release-dry-run update update-miruken major
 
 ci: build vet test
 
@@ -56,6 +56,13 @@ release-dry-run:
 
 release:
 	@PUSH=1 scripts/release.sh $(LAYERS)
+
+# Upgrade every module's dependencies, including test dependencies, to their
+# latest minor and patch releases.  Run make afterwards.
+update:
+	@failed=; for m in $(MODULES); do echo "==> update $$m"; \
+		(cd $$m && GOWORK=off go get -u -t ./... && GOWORK=off go mod tidy) || failed="$$failed $$m"; \
+	done; if [ -n "$$failed" ]; then echo "update failed in:$$failed"; exit 1; fi
 
 # make update-miruken TO=v2.1.0
 # A new major version also renames the imports.
