@@ -21,11 +21,11 @@ require (
 	github.com/knadh/koanf/v2 v2.4.1
 	github.com/microsoftgraph/msgraph-sdk-go v1.109.0
 	github.com/microsoftgraph/msgraph-sdk-go-core v1.4.1
-	github.com/miruken-go/miruken/api/http/httpsrv/openapi/v2 v2.2.0
-	github.com/miruken-go/miruken/config/koanf/v2 v2.2.0
-	github.com/miruken-go/miruken/security/jwt/v2 v2.2.0
-	github.com/miruken-go/miruken/v2 v2.2.0
-	github.com/miruken-go/miruken/validates/play/v2 v2.2.0
+	github.com/miruken-go/miruken/api/http/httpsrv/openapi/v2 v2.2.3
+	github.com/miruken-go/miruken/config/koanf/v2 v2.2.3
+	github.com/miruken-go/miruken/security/jwt/v2 v2.2.3
+	github.com/miruken-go/miruken/v2 v2.2.3
+	github.com/miruken-go/miruken/validates/play/v2 v2.2.3
 	github.com/rs/zerolog v1.35.1
 	github.com/stretchr/testify v1.12.1
 )
